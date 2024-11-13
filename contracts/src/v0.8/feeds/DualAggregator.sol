@@ -74,10 +74,9 @@ contract DualAggregator is OCR2Abstract, Ownable2StepMsgSender, AggregatorV2V3In
     uint32 transmissionPaymentGjuels; // ─╯ Fixed reward for transmitter.
   }
 
-  uint24 internal s_accountingGas;
-
   HotVars internal s_hotVars;
 
+  uint24 internal s_accountingGas;
   // Lowest answer the system is allowed to report in response to transmissions
   int192 public immutable i_minAnswer;
   // Highest answer the system is allowed to report in response to transmissions
@@ -194,10 +193,8 @@ contract DualAggregator is OCR2Abstract, Ownable2StepMsgSender, AggregatorV2V3In
     // remove any old signer/transmitter addresses
     uint256 oldLength = s_signersList.length;
     for (uint256 i = 0; i < oldLength; ++i) {
-      address signer = s_signersList[i];
-      address transmitter = s_transmittersList[i];
-      delete s_signers[signer];
-      delete s_transmitters[transmitter];
+      delete s_signers[s_signersList[i]];
+      delete s_transmitters[s_transmittersList[i]];
     }
     delete s_signersList;
     delete s_transmittersList;
@@ -485,10 +482,8 @@ contract DualAggregator is OCR2Abstract, Ownable2StepMsgSender, AggregatorV2V3In
         return round_;
       }
 
-      Transmission memory transmission = s_transmissions[round_];
-
       // check if this round does not accomplish the cutoff time condition
-      if (transmission.recordedTimestamp + s_cutoffTime < block.timestamp) {
+      if (s_transmissions[round_].recordedTimestamp + s_cutoffTime < block.timestamp) {
         return round_;
       }
     }
