@@ -8,14 +8,15 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/gethwrappers"
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+	mcmslib "github.com/smartcontractkit/mcms"
+	mcmsTypes "github.com/smartcontractkit/mcms/types"
 )
 
 func buildProposalMetadata(
 	chainSelectors []uint64,
 	proposerMcmsesPerChain map[uint64]*gethwrappers.ManyChainMultiSig,
-) (map[mcms.ChainIdentifier]mcms.ChainMetadata, error) {
-	metaDataPerChain := make(map[mcms.ChainIdentifier]mcms.ChainMetadata)
+) (map[mcmsTypes.ChainSelector]mcmsTypes.ChainMetadata, error) {
+	metaDataPerChain := make(map[mcmsTypes.ChainSelector]mcmsTypes.ChainMetadata)
 	for _, selector := range chainSelectors {
 		proposerMcms, ok := proposerMcmsesPerChain[selector]
 		if !ok {
@@ -26,30 +27,30 @@ func buildProposalMetadata(
 		if err != nil {
 			return nil, fmt.Errorf("failed to get op count for chain %d: %w", selector, err)
 		}
-		metaDataPerChain[chainId] = mcms.ChainMetadata{
+		metaDataPerChain[mcmsTypes.ChainSelector(chainId)] = mcmsTypes.ChainMetadata{
 			StartingOpCount: opCount.Uint64(),
-			MCMAddress:      proposerMcms.Address(),
+			MCMAddress:      proposerMcms.Address().String(),
 		}
 	}
 	return metaDataPerChain, nil
 }
 
-// Given batches of operations, we build the metadata and timelock addresses of those opartions
+// BuildProposalFromBatches given batches of operations, we build the metadata and timelock addresses of those ops.
 // We then return a proposal that can be executed and signed
 func BuildProposalFromBatches(
 	timelocksPerChain map[uint64]common.Address,
 	proposerMcmsesPerChain map[uint64]*gethwrappers.ManyChainMultiSig,
-	batches []timelock.BatchChainOperation,
+	batches []mcmsTypes.BatchOperation,
 	description string,
 	minDelay time.Duration,
-) (*timelock.MCMSWithTimelockProposal, error) {
+) (*mcmslib.TimelockProposal, error) {
 	if len(batches) == 0 {
 		return nil, fmt.Errorf("no operations in batch")
 	}
 
 	chains := mapset.NewSet[uint64]()
 	for _, op := range batches {
-		chains.Add(uint64(op.ChainIdentifier))
+		chains.Add(uint64(op.ChainSelector))
 	}
 
 	mcmsMd, err := buildProposalMetadata(chains.ToSlice(), proposerMcmsesPerChain)
@@ -57,21 +58,25 @@ func BuildProposalFromBatches(
 		return nil, err
 	}
 
-	tlsPerChainId := make(map[mcms.ChainIdentifier]common.Address)
+	tlsPerChainId := make(map[mcmsTypes.ChainSelector]string)
 	for chainId, tl := range timelocksPerChain {
-		tlsPerChainId[mcms.ChainIdentifier(chainId)] = tl
+		tlsPerChainId[mcmsTypes.ChainSelector(chainId)] = tl.String()
 	}
+	delay, err := mcmsTypes.ParseDuration(minDelay.String())
+	if err != nil {
+		return nil, err
 
-	return timelock.NewMCMSWithTimelockProposal(
-		"1",
-		2004259681, // TODO: should be parameterized and based on current block timestamp.
-		[]mcms.Signature{},
-		false,
-		mcmsMd,
-		tlsPerChainId,
-		description,
-		batches,
-		timelock.Schedule,
-		minDelay.String(),
-	)
+	}
+	proposal := mcmslib.NewTimelockProposalBuilder()
+	proposal.
+		SetVersion("1").
+		SetValidUntil(2004259681).
+		SetChainMetadata(mcmsMd).
+		SetTimelockAddresses(tlsPerChainId).
+		SetDescription(description).
+		SetOperations(batches).
+		SetAction(mcmsTypes.TimelockActionSchedule).
+		SetDelay(delay)
+
+	return proposal.Build()
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+	"github.com/smartcontractkit/mcms"
 
 	"github.com/smartcontractkit/chainlink/deployment"
 )
@@ -26,7 +27,7 @@ func DeployChainContracts(env deployment.Environment, c DeployChainContractsConf
 		return deployment.ChangesetOutput{AddressBook: newAddresses}, deployment.MaybeDataErr(err)
 	}
 	return deployment.ChangesetOutput{
-		Proposals:   []timelock.MCMSWithTimelockProposal{},
+		Proposals:   []mcms.TimelockProposal,
 		AddressBook: newAddresses,
 		JobSpecs:    nil,
 	}, nil

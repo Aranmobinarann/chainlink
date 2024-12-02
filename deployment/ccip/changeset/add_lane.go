@@ -6,7 +6,8 @@ import (
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+
+	"github.com/smartcontractkit/mcms"
 
 	"github.com/smartcontractkit/chainlink/deployment"
 	"github.com/smartcontractkit/chainlink/v2/core/capabilities/ccip/ccipevm"
@@ -81,7 +82,7 @@ func AddLanesWithTestRouter(e deployment.Environment, cfg AddLanesConfig) (deplo
 		return deployment.ChangesetOutput{}, err
 	}
 	return deployment.ChangesetOutput{
-		Proposals:   []timelock.MCMSWithTimelockProposal{},
+		Proposals:   []mcms.TimelockProposal{},
 		AddressBook: newAddresses,
 		JobSpecs:    nil,
 	}, nil

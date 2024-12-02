@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+	"github.com/smartcontractkit/mcms"
 )
 
 var (
@@ -26,7 +26,7 @@ type ChangeSet[C any] func(e Environment, config C) (ChangesetOutput, error)
 // this changeset.
 type ChangesetOutput struct {
 	JobSpecs    map[string][]string
-	Proposals   []timelock.MCMSWithTimelockProposal
+	Proposals   []mcms.TimelockProposal
 	AddressBook AddressBook
 }
 
