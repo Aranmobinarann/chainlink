@@ -5,6 +5,7 @@ import (
 	"math/big"
 
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
+	mcmsTypes "github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms/types"
 
 	"github.com/smartcontractkit/chainlink/deployment"
 	"github.com/smartcontractkit/chainlink/deployment/ccip/changeset/internal"
@@ -118,7 +119,7 @@ func PromoteAllCandidatesForChainOps(
 	ccipHome *ccip_home.CCIPHome,
 	chainSelector uint64,
 	nodes deployment.Nodes,
-) ([]mcms.Operation, error) {
+) ([]mcmsTypes.Operation, error) {
 	// fetch DON ID for the chain
 	donID, err := internal.DonIDForChain(capReg, ccipHome, chainSelector)
 	if err != nil {
