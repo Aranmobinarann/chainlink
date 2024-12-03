@@ -11,9 +11,12 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/config"
 	owner_helpers "github.com/smartcontractkit/ccip-owner-contracts/pkg/gethwrappers"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+	"github.com/smartcontractkit/mcms/sdk"
+	"github.com/smartcontractkit/mcms/sdk/evm"
+	"github.com/smartcontractkit/mcms/types"
+
 	chainsel "github.com/smartcontractkit/chain-selectors"
+	"github.com/smartcontractkit/mcms"
 	"github.com/stretchr/testify/require"
 
 	"github.com/smartcontractkit/chainlink/deployment"
@@ -42,30 +45,32 @@ func SingleGroupMCMS(t *testing.T) config.Config {
 	return *c
 }
 
-func SignProposal(t *testing.T, env deployment.Environment, proposal *timelock.MCMSWithTimelockProposal) *mcms.Executor {
-	executorClients := make(map[mcms.ChainIdentifier]mcms.ContractDeployBackend)
+func SignProposal(t *testing.T, env deployment.Environment, proposal *mcms.TimelockProposal) (signedProposal *mcms.Proposal) {
+	mcmProposal, err := proposal.Convert()
+	require.NoError(t, err)
+	inspectors := make(map[types.ChainSelector]sdk.Inspector)
 	for _, chain := range env.Chains {
 		chainselc, exists := chainsel.ChainBySelector(chain.Selector)
 		require.True(t, exists)
-		chainSel := mcms.ChainIdentifier(chainselc.Selector)
-		executorClients[chainSel] = chain.Client
+		chainSel := types.ChainSelector(chainselc.Selector)
+		inspectors[chainSel] = evm.NewInspector(chain.Client)
 	}
-	executor, err := proposal.ToExecutor(true)
+
+	signable, err := mcms.NewSignable(&mcmProposal, inspectors)
+	signer := mcms.NewPrivateKeySigner(TestXXXMCMSSigner)
+	signature, err := signable.Sign(signer)
+	proposal.AppendSignature(signature)
 	require.NoError(t, err)
-	payload, err := executor.SigningHash()
-	require.NoError(t, err)
-	// Sign the payload
-	sig, err := crypto.Sign(payload.Bytes(), TestXXXMCMSSigner)
-	require.NoError(t, err)
-	mcmSig, err := mcms.NewSignatureFromBytes(sig)
-	require.NoError(t, err)
-	executor.Proposal.AddSignature(mcmSig)
-	require.NoError(t, executor.Proposal.Validate())
-	return executor
+
+	require.NoError(t, proposal.Validate())
+	return &mcmProposal
 }
 
-func ExecuteProposal(t *testing.T, env deployment.Environment, executor *mcms.Executor,
-	timelock *owner_helpers.RBACTimelock, sel uint64) {
+func ExecuteProposal(t *testing.T,
+	env deployment.Environment,
+	executor *mcms.Executor,
+	timelock *owner_helpers.RBACTimelock,
+	sel uint64) {
 	t.Log("Executing proposal on chain", sel)
 	// Set the root.
 	tx, err2 := executor.SetRootOnChain(env.Chains[sel].Client, env.Chains[sel].DeployerKey, mcms.ChainIdentifier(sel))

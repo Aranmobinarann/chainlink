@@ -7,11 +7,11 @@ import (
 	"sort"
 	"time"
 
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
 	"github.com/smartcontractkit/chainlink-ccip/pkg/types/ccipocr3"
 	"github.com/smartcontractkit/chainlink-ccip/pluginconfig"
 	"github.com/smartcontractkit/chainlink-common/pkg/config"
 	"github.com/smartcontractkit/chainlink-common/pkg/merklemulti"
+	"github.com/smartcontractkit/mcms"
 
 	"github.com/smartcontractkit/chainlink/deployment"
 	"github.com/smartcontractkit/chainlink/deployment/ccip/changeset/internal"
@@ -35,7 +35,7 @@ func ConfigureNewChains(env deployment.Environment, c NewChainsConfig) (deployme
 		return deployment.ChangesetOutput{}, deployment.MaybeDataErr(err)
 	}
 	return deployment.ChangesetOutput{
-		Proposals:   []timelock.MCMSWithTimelockProposal{},
+		Proposals:   []mcms.TimelockProposal{},
 		AddressBook: nil,
 		JobSpecs:    nil,
 	}, nil

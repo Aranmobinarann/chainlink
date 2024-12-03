@@ -1,17 +1,20 @@
 package changeset
 
 import (
+	"encoding/json"
 	"fmt"
 	"math/big"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/smartcontractkit/mcms"
+
+	mcmsTypes "github.com/smartcontractkit/mcms/types"
+
 	"github.com/smartcontractkit/chainlink/deployment/ccip/changeset/internal"
 	"github.com/smartcontractkit/chainlink/deployment/common/proposalutils"
 	"github.com/smartcontractkit/chainlink/v2/core/capabilities/ccip/types"
 
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/gethwrappers"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
 
 	"github.com/smartcontractkit/chainlink/deployment"
 	"github.com/smartcontractkit/chainlink/v2/core/gethwrappers/ccip/generated/fee_quoter"
@@ -29,7 +32,7 @@ func NewChainInboundChangeset(
 	sources []uint64,
 ) (deployment.ChangesetOutput, error) {
 	// Generate proposal which enables new destination (from test router) on all source chains.
-	var batches []timelock.BatchChainOperation
+	var batches []mcmsTypes.BatchOperation
 	for _, source := range sources {
 		enableOnRampDest, err := state.Chains[source].OnRamp.ApplyDestChainConfigUpdates(deployment.SimTransactOpts(), []onramp.OnRampDestChainConfigArgs{
 			{
@@ -51,19 +54,31 @@ func NewChainInboundChangeset(
 		if err != nil {
 			return deployment.ChangesetOutput{}, err
 		}
-		batches = append(batches, timelock.BatchChainOperation{
-			ChainIdentifier: mcms.ChainIdentifier(source),
-			Batch: []mcms.Operation{
+		value := big.NewInt(0)
+		// Create a map to marshal into JSON
+		additionalFieldsMap := map[string]interface{}{
+			"value": value.String(), // Convert big.Int to string for JSON compatibility
+		}
+		// Marshal the map into JSON
+		additionalFields, err := json.Marshal(additionalFieldsMap)
+		if err != nil {
+			fmt.Printf("Error marshaling additional fields: %v\n", err)
+			return deployment.ChangesetOutput{}, err
+		}
+
+		batches = append(batches, mcmsTypes.BatchOperation{
+			ChainSelector: mcmsTypes.ChainSelector(source),
+			Transactions: []mcmsTypes.Transaction{
 				{
 					// Enable the source in on ramp
-					To:    state.Chains[source].OnRamp.Address(),
-					Data:  enableOnRampDest.Data(),
-					Value: big.NewInt(0),
+					To:               state.Chains[source].OnRamp.Address().String(),
+					Data:             enableOnRampDest.Data(),
+					AdditionalFields: additionalFields,
 				},
 				{
-					To:    state.Chains[source].FeeQuoter.Address(),
-					Data:  enableFeeQuoterDest.Data(),
-					Value: big.NewInt(0),
+					To:               state.Chains[source].FeeQuoter.Address().String(),
+					Data:             enableFeeQuoterDest.Data(),
+					AdditionalFields: additionalFields,
 				},
 			},
 		})
@@ -74,9 +89,9 @@ func NewChainInboundChangeset(
 		return deployment.ChangesetOutput{}, err
 	}
 
-	batches = append(batches, timelock.BatchChainOperation{
-		ChainIdentifier: mcms.ChainIdentifier(homeChainSel),
-		Batch: []mcms.Operation{
+	batches = append(batches, mcmsTypes.BatchOperation{
+		ChainSelector: mcmsTypes.ChainSelector(homeChainSel),
+		Transactions: []mcmsTypes.Transaction{
 			addChainOp,
 		},
 	})
@@ -101,7 +116,7 @@ func NewChainInboundChangeset(
 	}
 
 	return deployment.ChangesetOutput{
-		Proposals: []timelock.MCMSWithTimelockProposal{*prop},
+		Proposals: []mcms.TimelockProposal{*prop},
 	}, nil
 }
 
@@ -162,9 +177,9 @@ func AddDonAndSetCandidateChangeset(
 	prop, err := proposalutils.BuildProposalFromBatches(
 		timelocksPerChain,
 		proposerMCMSes,
-		[]timelock.BatchChainOperation{{
-			ChainIdentifier: mcms.ChainIdentifier(homeChainSel),
-			Batch:           []mcms.Operation{addDonOp},
+		[]mcmsTypes.BatchOperation{{
+			ChainSelector: mcmsTypes.ChainSelector(homeChainSel),
+			Transactions:  []mcmsTypes.Transaction{addDonOp},
 		}},
 		"setCandidate for commit and AddDon on new Chain",
 		0, // minDelay
@@ -174,6 +189,6 @@ func AddDonAndSetCandidateChangeset(
 	}
 
 	return deployment.ChangesetOutput{
-		Proposals: []timelock.MCMSWithTimelockProposal{*prop},
+		Proposals: []mcms.TimelockProposal{*prop},
 	}, nil
 }

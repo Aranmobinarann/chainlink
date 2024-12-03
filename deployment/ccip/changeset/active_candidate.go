@@ -5,8 +5,8 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/smartcontractkit/ccip-owner-contracts/pkg/gethwrappers"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/timelock"
+	"github.com/smartcontractkit/mcms"
+
 	"github.com/smartcontractkit/mcms/types"
 
 	"github.com/smartcontractkit/chainlink/deployment"
@@ -55,7 +55,7 @@ func PromoteAllCandidatesChangeset(
 		return deployment.ChangesetOutput{}, err
 	}
 	return deployment.ChangesetOutput{
-		Proposals: []timelock.MCMSWithTimelockProposal{
+		Proposals: []mcms.TimelockProposal{
 			*prop,
 		},
 	}, nil
@@ -117,9 +117,9 @@ func SetCandidatePluginChangeset(
 	prop, err := proposalutils.BuildProposalFromBatches(
 		timelocksPerChain,
 		proposerMCMSes,
-		[]timelock.BatchChainOperation{{
-			ChainIdentifier: mcms.ChainIdentifier(homeChainSel),
-			Batch:           setCandidateMCMSOps,
+		[]types.BatchOperation{{
+			ChainSelector: types.ChainSelector(homeChainSel),
+			Transactions:  setCandidateMCMSOps,
 		}},
 		"SetCandidate for execution",
 		0, // minDelay
@@ -128,7 +128,7 @@ func SetCandidatePluginChangeset(
 		return deployment.ChangesetOutput{}, err
 	}
 	return deployment.ChangesetOutput{
-		Proposals: []timelock.MCMSWithTimelockProposal{
+		Proposals: []mcms.TimelockProposal{
 			*prop,
 		},
 	}, nil

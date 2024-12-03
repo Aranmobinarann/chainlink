@@ -11,7 +11,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/pkg/errors"
-	"github.com/smartcontractkit/ccip-owner-contracts/pkg/proposal/mcms"
+	mcmsTypes "github.com/smartcontractkit/mcms/types"
 	"golang.org/x/exp/maps"
 
 	"github.com/smartcontractkit/chainlink-ccip/chainconfig"
@@ -359,7 +359,7 @@ func NewDonWithCandidateOp(
 	pluginConfig ccip_home.CCIPHomeOCR3Config,
 	capReg *capabilities_registry.CapabilitiesRegistry,
 	nodes deployment.Nodes,
-) (mcms.Operation, error) {
+) (mcmsTypes.Transaction, error) {
 	encodedSetCandidateCall, err := internal.CCIPHomeABI.Pack(
 		"setCandidate",
 		donID,
@@ -368,7 +368,7 @@ func NewDonWithCandidateOp(
 		[32]byte{},
 	)
 	if err != nil {
-		return mcms.Operation{}, fmt.Errorf("pack set candidate call: %w", err)
+		return mcmsTypes.Transaction{}, fmt.Errorf("pack set candidate call: %w", err)
 	}
 	addDonTx, err := capReg.AddDON(deployment.SimTransactOpts(), nodes.PeerIDs(), []capabilities_registry.CapabilitiesRegistryCapabilityConfiguration{
 		{
@@ -377,12 +377,25 @@ func NewDonWithCandidateOp(
 		},
 	}, false, false, nodes.DefaultF())
 	if err != nil {
-		return mcms.Operation{}, fmt.Errorf("could not generate add don tx w/ commit config: %w", err)
+		return mcmsTypes.Transaction{}, fmt.Errorf("could not generate add don tx w/ commit config: %w", err)
 	}
-	return mcms.Operation{
-		To:    capReg.Address(),
-		Data:  addDonTx.Data(),
-		Value: big.NewInt(0),
+	value := big.NewInt(0)
+
+	// Create a map to marshal into JSON
+	additionalFieldsMap := map[string]interface{}{
+		"value": value.String(), // Convert big.Int to string for JSON compatibility
+	}
+	// Marshal the map into JSON
+	additionalFields, err := json.Marshal(additionalFieldsMap)
+	if err != nil {
+		fmt.Printf("Error marshaling additional fields: %v\n", err)
+		return mcmsTypes.Transaction{}, err
+	}
+
+	return mcmsTypes.Transaction{
+		To:               capReg.Address().String(),
+		Data:             addDonTx.Data(),
+		AdditionalFields: additionalFields,
 	}, nil
 }
 
@@ -525,10 +538,10 @@ func ApplyChainConfigUpdatesOp(
 	state CCIPOnChainState,
 	homeChainSel uint64,
 	chains []uint64,
-) (mcms.Operation, error) {
+) (mcmsTypes.Transaction, error) {
 	nodes, err := deployment.NodeInfo(e.NodeIDs, e.Offchain)
 	if err != nil {
-		return mcms.Operation{}, err
+		return mcmsTypes.Transaction{}, err
 	}
 	encodedExtraChainConfig, err := chainconfig.EncodeChainConfig(chainconfig.ChainConfig{
 		GasPriceDeviationPPB:    ccipocr3.NewBigIntFromInt64(1000),
@@ -536,7 +549,7 @@ func ApplyChainConfigUpdatesOp(
 		OptimisticConfirmations: 1,
 	})
 	if err != nil {
-		return mcms.Operation{}, err
+		return mcmsTypes.Transaction{}, err
 	}
 	var chainConfigUpdates []ccip_home.CCIPHomeChainConfigArgs
 	for _, chainSel := range chains {
@@ -551,11 +564,24 @@ func ApplyChainConfigUpdatesOp(
 		chainConfigUpdates,
 	)
 	if err != nil {
-		return mcms.Operation{}, err
+		return mcmsTypes.Transaction{}, err
 	}
-	return mcms.Operation{
-		To:    state.Chains[homeChainSel].CCIPHome.Address(),
-		Data:  addChain.Data(),
-		Value: big.NewInt(0),
+	value := big.NewInt(0)
+
+	// Create a map to marshal into JSON
+	additionalFieldsMap := map[string]interface{}{
+		"value": value.String(), // Convert big.Int to string for JSON compatibility
+	}
+	// Marshal the map into JSON
+	additionalFields, err := json.Marshal(additionalFieldsMap)
+	if err != nil {
+		fmt.Printf("Error marshaling additional fields: %v\n", err)
+		return mcmsTypes.Transaction{}, err
+	}
+
+	return mcmsTypes.Transaction{
+		To:               state.Chains[homeChainSel].CCIPHome.Address().String(),
+		Data:             addChain.Data(),
+		AdditionalFields: additionalFields,
 	}, nil
 }
