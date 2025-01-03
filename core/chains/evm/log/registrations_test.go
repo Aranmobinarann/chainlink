@@ -246,6 +246,6 @@ func TestUnit_Registrations_addSubscriber_removeSubscriber(t *testing.T) {
 		needsResub = r.removeSubscriber(sub5)
 		// Nothing left, need to refresh subscriptions
 		assert.True(t, needsResub)
-		assert.Len(t, r.registeredSubs, 0)
+		assert.Empty(t, r.registeredSubs)
 	})
 }

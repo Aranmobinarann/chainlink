@@ -392,7 +392,7 @@ func (b *EventBinding) decodeLogsIntoSequences(ctx context.Context, logs []logpo
 		sequences[idx] = commontypes.Sequence{
 			Cursor: logpoller.FormatContractReaderCursor(logs[idx]),
 			Head: commontypes.Head{
-				Height:    fmt.Sprint(logs[idx].BlockNumber),
+				Height:    strconv.FormatInt(logs[idx].BlockNumber, 10),
 				Hash:      logs[idx].BlockHash.Bytes(),
 				Timestamp: uint64(logs[idx].BlockTimestamp.Unix()),
 			},

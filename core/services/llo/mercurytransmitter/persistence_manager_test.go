@@ -47,7 +47,7 @@ func TestPersistenceManager(t *testing.T) {
 		result, err = pm2.Load(ctx)
 		require.NoError(t, err)
 
-		assert.Len(t, result, 0)
+		assert.Empty(t, result)
 	})
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"sync"
 	"time"
 
@@ -83,7 +84,7 @@ func NewTransmitQueue(lggr logger.Logger, serverURL, feedID string, maxlen int, 
 		maxlen,
 		false,
 		nil,
-		transmitQueueLoad.WithLabelValues(feedID, serverURL, fmt.Sprintf("%d", maxlen)),
+		transmitQueueLoad.WithLabelValues(feedID, serverURL, strconv.Itoa(maxlen)),
 	}
 }
 

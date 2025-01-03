@@ -115,10 +115,7 @@ func (v *pgDSLParser) TxHash(p primitives.TxHash) {
 }
 
 func (v *pgDSLParser) VisitAddressFilter(p *addressFilter) {
-	v.expression = fmt.Sprintf(
-		"address = :%s",
-		v.args.withIndexedField("address", p.address),
-	)
+	v.expression = "address = :" + v.args.withIndexedField("address", p.address)
 }
 
 func (v *pgDSLParser) VisitEventSigFilter(p *eventSigFilter) {
@@ -311,7 +308,7 @@ func (v *pgDSLParser) orderClause(limiter query.LimitAndSort) (string, error) {
 	}
 
 	if len(sorting) == 0 {
-		return fmt.Sprintf("ORDER BY %s", defaultSort), nil
+		return "ORDER BY " + defaultSort, nil
 	}
 
 	sort := make([]string, len(sorting))
@@ -340,7 +337,7 @@ func (v *pgDSLParser) orderClause(limiter query.LimitAndSort) (string, error) {
 		sort[idx] = fmt.Sprintf("%s %s", name, order)
 	}
 
-	return fmt.Sprintf("ORDER BY %s", strings.Join(sort, ", ")), nil
+	return "ORDER BY " + strings.Join(sort, ", "), nil
 }
 
 func (v *pgDSLParser) limitClause(limiter query.LimitAndSort) string {

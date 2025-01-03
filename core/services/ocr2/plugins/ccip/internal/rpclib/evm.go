@@ -283,7 +283,7 @@ func (c EvmCall) String() string {
 func EVMCallsToString(calls []EvmCall) string {
 	callString := ""
 	for _, call := range calls {
-		callString += fmt.Sprintf("%s\n", call.String())
+		callString += call.String() + "\n"
 	}
 	return callString
 }

@@ -59,7 +59,7 @@ func TestORM(t *testing.T) {
 
 		result, err = orm.Get(ctx, sURL)
 		require.NoError(t, err)
-		require.Len(t, result, 0)
+		require.Empty(t, result)
 	})
 	t.Run("Prune", func(t *testing.T) {
 		err := orm.Insert(ctx, transmissions)
@@ -84,6 +84,6 @@ func TestORM(t *testing.T) {
 		require.NoError(t, err)
 		result, err = orm.Get(ctx, sURL)
 		require.NoError(t, err)
-		require.Len(t, result, 0)
+		require.Empty(t, result)
 	})
 }

@@ -2,7 +2,6 @@ package blockhashstore
 
 import (
 	"context"
-	"fmt"
 	"math/big"
 	"testing"
 	"time"
@@ -10,6 +9,7 @@ import (
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/core/types"
+	"github.com/pkg/errors"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/exp/maps"
@@ -273,7 +273,7 @@ func TestStartHeartbeats(t *testing.T) {
 
 	t.Run("bhs_heartbeat_sad_path_store_earliest_err", func(t *testing.T) {
 		expectedDuration := 600 * time.Second
-		expectedError := fmt.Errorf("insufficient gas")
+		expectedError := errors.New("insufficient gas")
 		mockBHS := bhsmocks.NewBHS(t)
 		mockLogger := logger.NewMockLogger(t)
 		feeder := NewFeeder(
@@ -339,8 +339,8 @@ func TestStartHeartbeats(t *testing.T) {
 		mockTimer := bhsmocks.NewTimer(t)
 		mockLogger.On("Infow", "Not starting heartbeat blockhash using storeEarliest").Once()
 		require.Len(t, mockLogger.ExpectedCalls, 1)
-		require.Len(t, mockBHS.ExpectedCalls, 0)
-		require.Len(t, mockTimer.ExpectedCalls, 0)
+		require.Empty(t, mockBHS.ExpectedCalls)
+		require.Empty(t, mockTimer.ExpectedCalls)
 		defer mockTimer.AssertExpectations(t)
 		defer mockBHS.AssertExpectations(t)
 		defer mockLogger.AssertExpectations(t)

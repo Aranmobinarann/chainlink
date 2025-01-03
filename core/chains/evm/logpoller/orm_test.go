@@ -152,7 +152,7 @@ func TestORM_GetBlocks_From_Range(t *testing.T) {
 	// Only non-existent blocks
 	lpBlocks3, err := o1.GetBlocksRange(ctx, 15, 15)
 	require.NoError(t, err)
-	assert.Len(t, lpBlocks3, 0)
+	assert.Empty(t, lpBlocks3)
 }
 
 func TestORM_GetBlocks_From_Range_Recent_Blocks(t *testing.T) {
@@ -185,7 +185,7 @@ func TestORM_GetBlocks_From_Range_Recent_Blocks(t *testing.T) {
 	// Only non-existent blocks
 	lpBlocks3, err := o1.GetBlocksRange(ctx, 257, 257)
 	require.NoError(t, err)
-	assert.Len(t, lpBlocks3, 0)
+	assert.Empty(t, lpBlocks3)
 }
 
 func TestORM(t *testing.T) {
@@ -198,7 +198,7 @@ func TestORM(t *testing.T) {
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x1234"), 10, time.Now(), 0))
 	b, err := o1.SelectBlockByHash(ctx, common.HexToHash("0x1234"))
 	require.NoError(t, err)
-	assert.Equal(t, b.BlockNumber, int64(10))
+	assert.Equal(t, int64(10), b.BlockNumber)
 	assert.Equal(t, b.BlockHash.Bytes(), common.HexToHash("0x1234").Bytes())
 	assert.Equal(t, b.EvmChainId.String(), th.ChainID.String())
 
@@ -207,7 +207,7 @@ func TestORM(t *testing.T) {
 	require.NoError(t, o2.InsertBlock(ctx, common.HexToHash("0x1235"), 12, time.Now(), 0))
 	b2, err := o2.SelectBlockByHash(ctx, common.HexToHash("0x1234"))
 	require.NoError(t, err)
-	assert.Equal(t, b2.BlockNumber, int64(11))
+	assert.Equal(t, int64(11), b2.BlockNumber)
 	assert.Equal(t, b2.BlockHash.Bytes(), common.HexToHash("0x1234").Bytes())
 	assert.Equal(t, b2.EvmChainId.String(), th.ChainID2.String())
 
@@ -385,15 +385,15 @@ func TestORM(t *testing.T) {
 
 	logs, err = o1.SelectLogsByBlockRange(ctx, 10, 10)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(logs))
+	require.Len(t, logs, 1)
 	assert.Equal(t, []byte("hello"), logs[0].Data)
 
 	logs, err = o1.SelectLogs(ctx, 1, 1, common.HexToAddress("0x1234"), topic)
 	require.NoError(t, err)
-	assert.Equal(t, 0, len(logs))
+	assert.Empty(t, logs)
 	logs, err = o1.SelectLogs(ctx, 10, 10, common.HexToAddress("0x1234"), topic)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(logs))
+	require.Len(t, logs, 1)
 
 	// With no blocks, should be an error
 	_, err = o1.SelectLatestLogByEventSigWithConfs(ctx, topic, common.HexToAddress("0x1234"), 0)
@@ -429,33 +429,33 @@ func TestORM(t *testing.T) {
 	lgs, err := o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234")}, []common.Hash{topic}, 0)
 	require.NoError(t, err)
 
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	require.Equal(t, int64(11), lgs[0].BlockNumber)
 
 	// should return two entries one for each address with the latest update
 	lgs, err = o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234"), common.HexToAddress("0x1235")}, []common.Hash{topic}, 0)
 	require.NoError(t, err)
-	require.Equal(t, 2, len(lgs))
+	require.Len(t, lgs, 2)
 
 	// should return two entries one for each topic for addr 0x1234
 	lgs, err = o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234")}, []common.Hash{topic, topic2}, 0)
 	require.NoError(t, err)
-	require.Equal(t, 2, len(lgs))
+	require.Len(t, lgs, 2)
 
 	// should return 4 entries one for each (address,topic) combination
 	lgs, err = o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234"), common.HexToAddress("0x1235")}, []common.Hash{topic, topic2}, 0)
 	require.NoError(t, err)
-	require.Equal(t, 4, len(lgs))
+	require.Len(t, lgs, 4)
 
 	// should return 3 entries of logs with atleast 1 confirmation
 	lgs, err = o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234"), common.HexToAddress("0x1235")}, []common.Hash{topic, topic2}, 1)
 	require.NoError(t, err)
-	require.Equal(t, 3, len(lgs))
+	require.Len(t, lgs, 3)
 
 	// should return 2 entries of logs with atleast 2 confirmation
 	lgs, err = o1.SelectLatestLogEventSigsAddrsWithConfs(ctx, 0 /* startBlock */, []common.Address{common.HexToAddress("0x1234"), common.HexToAddress("0x1235")}, []common.Hash{topic, topic2}, 2)
 	require.NoError(t, err)
-	require.Equal(t, 2, len(lgs))
+	require.Len(t, lgs, 2)
 
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x1237"), 16, time.Now(), 0))
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x1238"), 17, time.Now(), 17))
@@ -544,7 +544,7 @@ func TestORM(t *testing.T) {
 	require.NoError(t, err)
 	logs, err = o1.SelectLogsByBlockRange(ctx, 1, latest.BlockNumber)
 	require.NoError(t, err)
-	assert.Zero(t, len(logs))
+	assert.Empty(t, logs)
 }
 
 func TestORM_SelectExcessLogs(t *testing.T) {
@@ -676,7 +676,7 @@ func TestORM_SelectExcessLogs(t *testing.T) {
 
 	ids, err := o1.SelectUnmatchedLogIDs(ctx, 0)
 	require.NoError(t, err)
-	require.Len(t, ids, 0)
+	require.Empty(t, ids)
 
 	// Number of excess logs eligible for pruning:
 	// 2 of the 7 matching filter2 + 6 of the 7 matching filter12 but not filter2 = 8 total of 21
@@ -771,7 +771,7 @@ func TestLogPollerFilters(t *testing.T) {
 			if len(filter.Topic4) > 0 {
 				expectedCount *= len(filter.Topic4)
 			}
-			assert.Equal(t, count, expectedCount)
+			assert.Equal(t, expectedCount, count)
 		})
 	}
 
@@ -844,21 +844,21 @@ func TestORM_IndexedLogs(t *testing.T) {
 
 	lgs, err := o1.SelectIndexedLogs(ctx, addr, eventSig, 1, []common.Hash{logpoller.EvmWord(1)}, 0)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	assert.Equal(t, logpoller.EvmWord(1).Bytes(), lgs[0].GetTopics()[1].Bytes())
 
 	lgs, err = o1.FilteredLogs(ctx, standardFilter(1, []uint64{1}).Expressions, limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	assert.Equal(t, logpoller.EvmWord(1).Bytes(), lgs[0].GetTopics()[1].Bytes())
 
 	lgs, err = o1.SelectIndexedLogs(ctx, addr, eventSig, 1, []common.Hash{logpoller.EvmWord(1), logpoller.EvmWord(2)}, 0)
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 
 	lgs, err = o1.FilteredLogs(ctx, standardFilter(1, []uint64{1, 2}).Expressions, limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 
 	blockRangeFilter := func(start, end string, topicIdx uint64, topicValues []uint64) []query.Expression {
 		return []query.Expression{
@@ -872,27 +872,27 @@ func TestORM_IndexedLogs(t *testing.T) {
 
 	lgs, err = o1.SelectIndexedLogsByBlockRange(ctx, 1, 1, addr, eventSig, 1, []common.Hash{logpoller.EvmWord(1)})
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	lgs, err = o1.FilteredLogs(ctx, blockRangeFilter("1", "1", 1, []uint64{1}), limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	lgs, err = o1.SelectIndexedLogsByBlockRange(ctx, 1, 2, addr, eventSig, 1, []common.Hash{logpoller.EvmWord(2)})
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	lgs, err = o1.FilteredLogs(ctx, blockRangeFilter("1", "2", 1, []uint64{2}), limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	lgs, err = o1.SelectIndexedLogsByBlockRange(ctx, 1, 2, addr, eventSig, 1, []common.Hash{logpoller.EvmWord(1)})
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	lgs, err = o1.FilteredLogs(ctx, blockRangeFilter("1", "2", 1, []uint64{1}), limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 
 	_, err = o1.SelectIndexedLogsByBlockRange(ctx, 1, 2, addr, eventSig, 0, []common.Hash{logpoller.EvmWord(1)})
 	require.Error(t, err)
@@ -912,7 +912,7 @@ func TestORM_IndexedLogs(t *testing.T) {
 
 	lgs, err = o1.SelectIndexedLogsTopicGreaterThan(ctx, addr, eventSig, 1, logpoller.EvmWord(2), 0)
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 
 	filter := query.KeyFilter{
 		Expressions: []query.Expression{
@@ -927,7 +927,7 @@ func TestORM_IndexedLogs(t *testing.T) {
 
 	lgs, err = o1.FilteredLogs(ctx, filter.Expressions, limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 
 	rangeFilter := func(topicIdx uint64, min, max uint64) []query.Expression {
 		return []query.Expression{
@@ -945,31 +945,31 @@ func TestORM_IndexedLogs(t *testing.T) {
 
 	lgs, err = o1.SelectIndexedLogsTopicRange(ctx, addr, eventSig, 1, logpoller.EvmWord(3), logpoller.EvmWord(3), 0)
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 	assert.Equal(t, logpoller.EvmWord(3).Bytes(), lgs[0].GetTopics()[1].Bytes())
 
 	lgs, err = o1.FilteredLogs(ctx, rangeFilter(1, 3, 3), limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 	assert.Equal(t, logpoller.EvmWord(3).Bytes(), lgs[0].GetTopics()[1].Bytes())
 
 	lgs, err = o1.SelectIndexedLogsTopicRange(ctx, addr, eventSig, 1, logpoller.EvmWord(1), logpoller.EvmWord(3), 0)
 	require.NoError(t, err)
-	assert.Equal(t, 3, len(lgs))
+	assert.Len(t, lgs, 3)
 
 	lgs, err = o1.FilteredLogs(ctx, rangeFilter(1, 1, 3), limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 3, len(lgs))
+	assert.Len(t, lgs, 3)
 
 	// Check confirmations work as expected.
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x2"), 2, time.Now(), 0))
 	lgs, err = o1.SelectIndexedLogsTopicRange(ctx, addr, eventSig, 1, logpoller.EvmWord(4), logpoller.EvmWord(4), 1)
 	require.NoError(t, err)
-	assert.Equal(t, 0, len(lgs))
+	assert.Empty(t, lgs)
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x3"), 3, time.Now(), 0))
 	lgs, err = o1.SelectIndexedLogsTopicRange(ctx, addr, eventSig, 1, logpoller.EvmWord(4), logpoller.EvmWord(4), 1)
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lgs))
+	assert.Len(t, lgs, 1)
 }
 
 func TestORM_SelectIndexedLogsByTxHash(t *testing.T) {
@@ -1034,7 +1034,7 @@ func TestORM_SelectIndexedLogsByTxHash(t *testing.T) {
 	retrievedLogs, err := o1.SelectIndexedLogsByTxHash(ctx, addr, eventSig, txHash)
 	require.NoError(t, err)
 
-	require.Equal(t, 2, len(retrievedLogs))
+	require.Len(t, retrievedLogs, 2)
 	require.Equal(t, retrievedLogs[0].LogIndex, logs[0].LogIndex)
 	require.Equal(t, retrievedLogs[1].LogIndex, logs[1].LogIndex)
 
@@ -1050,7 +1050,7 @@ func TestORM_SelectIndexedLogsByTxHash(t *testing.T) {
 	retrievedLogs, err = o1.FilteredLogs(ctx, filter.Expressions, limiter, "")
 	require.NoError(t, err)
 
-	require.Equal(t, 2, len(retrievedLogs))
+	require.Len(t, retrievedLogs, 2)
 	require.Equal(t, retrievedLogs[0].LogIndex, logs[0].LogIndex)
 	require.Equal(t, retrievedLogs[1].LogIndex, logs[1].LogIndex)
 }
@@ -1107,55 +1107,55 @@ func TestORM_DataWords(t *testing.T) {
 	// Outside range should fail.
 	lgs, err := o1.SelectLogsDataWordRange(ctx, addr, eventSig, 0, logpoller.EvmWord(2), logpoller.EvmWord(2), 0)
 	require.NoError(t, err)
-	require.Equal(t, 0, len(lgs))
+	require.Empty(t, lgs)
 
 	lgs, err = o1.FilteredLogs(ctx, wordFilter(0, 2, 2), limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 0, len(lgs))
+	require.Empty(t, lgs)
 
 	// Range including log should succeed
 	lgs, err = o1.SelectLogsDataWordRange(ctx, addr, eventSig, 0, logpoller.EvmWord(1), logpoller.EvmWord(2), 0)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 
 	lgs, err = o1.FilteredLogs(ctx, wordFilter(0, 1, 2), limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 
 	// Range only covering log should succeed
 	lgs, err = o1.SelectLogsDataWordRange(ctx, addr, eventSig, 0, logpoller.EvmWord(1), logpoller.EvmWord(1), 0)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 
 	lgs, err = o1.FilteredLogs(ctx, wordFilter(0, 1, 1), limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 
 	// Cannot query for unconfirmed second log.
 	lgs, err = o1.SelectLogsDataWordRange(ctx, addr, eventSig, 1, logpoller.EvmWord(3), logpoller.EvmWord(3), 0)
 	require.NoError(t, err)
-	require.Equal(t, 0, len(lgs))
+	require.Empty(t, lgs)
 
 	lgs, err = o1.FilteredLogs(ctx, wordFilter(1, 3, 3), limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 0, len(lgs))
+	require.Empty(t, lgs)
 
 	// Confirm it, then can query.
 	require.NoError(t, o1.InsertBlock(ctx, common.HexToHash("0x2"), 2, time.Now(), 0))
 	lgs, err = o1.SelectLogsDataWordRange(ctx, addr, eventSig, 1, logpoller.EvmWord(3), logpoller.EvmWord(3), 0)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	require.Equal(t, lgs[0].Data, append(logpoller.EvmWord(2).Bytes(), logpoller.EvmWord(3).Bytes()...))
 
 	lgs, err = o1.FilteredLogs(ctx, wordFilter(1, 3, 3), limiter, "")
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	require.Equal(t, lgs[0].Data, append(logpoller.EvmWord(2).Bytes(), logpoller.EvmWord(3).Bytes()...))
 
 	// Check greater than 1 yields both logs.
 	lgs, err = o1.SelectLogsDataWordGreaterThan(ctx, addr, eventSig, 0, logpoller.EvmWord(1), 0)
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 
 	filter := []query.Expression{
 		logpoller.NewAddressFilter(addr),
@@ -1168,7 +1168,7 @@ func TestORM_DataWords(t *testing.T) {
 
 	lgs, err = o1.FilteredLogs(ctx, filter, limiter, "")
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(lgs))
+	assert.Len(t, lgs, 2)
 }
 
 func TestORM_SelectLogsWithSigsByBlockRangeFilter(t *testing.T) {
@@ -1425,7 +1425,7 @@ func TestLogPoller_Logs(t *testing.T) {
 	// Select for all Addresses
 	lgs, err := th.ORM.SelectLogsByBlockRange(ctx, 1, 3)
 	require.NoError(t, err)
-	require.Equal(t, 6, len(lgs))
+	require.Len(t, lgs, 6)
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000003", lgs[0].BlockHash.String())
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000003", lgs[1].BlockHash.String())
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000004", lgs[2].BlockHash.String())
@@ -1445,7 +1445,7 @@ func TestLogPoller_Logs(t *testing.T) {
 	// Filter by Address and topic
 	lgs, err = th.ORM.SelectLogs(ctx, 1, 3, address1, event1)
 	require.NoError(t, err)
-	require.Equal(t, 2, len(lgs))
+	require.Len(t, lgs, 2)
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000003", lgs[0].BlockHash.String())
 	assert.Equal(t, address1, lgs[0].Address)
 	assert.Equal(t, event1.Bytes(), lgs[0].Topics[0])
@@ -1456,7 +1456,7 @@ func TestLogPoller_Logs(t *testing.T) {
 		SortBy: []query.SortBy{query.NewSortBySequence(query.Asc)},
 	}, "")
 	require.NoError(t, err)
-	require.Equal(t, 2, len(lgs))
+	require.Len(t, lgs, 2)
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000003", lgs[0].BlockHash.String())
 	assert.Equal(t, address1, lgs[0].Address)
 	assert.Equal(t, event1.Bytes(), lgs[0].Topics[0])
@@ -1466,7 +1466,7 @@ func TestLogPoller_Logs(t *testing.T) {
 	// Filter by block
 	lgs, err = th.ORM.SelectLogs(ctx, 2, 2, address2, event1)
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000004", lgs[0].BlockHash.String())
 	assert.Equal(t, int64(1), lgs[0].LogIndex)
 	assert.Equal(t, address2, lgs[0].Address)
@@ -1476,7 +1476,7 @@ func TestLogPoller_Logs(t *testing.T) {
 		SortBy: []query.SortBy{query.NewSortBySequence(query.Asc)},
 	}, "")
 	require.NoError(t, err)
-	require.Equal(t, 1, len(lgs))
+	require.Len(t, lgs, 1)
 	assert.Equal(t, "0x0000000000000000000000000000000000000000000000000000000000000004", lgs[0].BlockHash.String())
 	assert.Equal(t, int64(1), lgs[0].LogIndex)
 	assert.Equal(t, address2, lgs[0].Address)
@@ -1591,7 +1591,7 @@ func TestSelectLogsWithSigsExcluding(t *testing.T) {
 	// Should return nothing as requestID-A1 has been fulfilled
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigA, responseSigA, 1, addressA, 0, 3, 0)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	// requestID-B1 should still be unfulfilled
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 1, addressB, 0, 3, 0)
@@ -1695,7 +1695,7 @@ func TestSelectLogsWithSigsExcluding(t *testing.T) {
 	// Should return no logs as the number of confirmations is not satisfied
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 3, addressC, 0, 4, 3)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	require.NoError(t, orm.InsertBlock(ctx, common.HexToHash("0x4"), 4, time.Now(), 0))
 	require.NoError(t, orm.InsertBlock(ctx, common.HexToHash("0x5"), 5, time.Now(), 0))
@@ -1724,7 +1724,7 @@ func TestSelectLogsWithSigsExcluding(t *testing.T) {
 	// All logs for addressC should be fulfilled, query should return 0 logs
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 3, addressC, 0, 10, 0)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	// Should return 1 log as it does not satisfy the required number of confirmations
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 3, addressC, 0, 10, 3)
@@ -1739,7 +1739,7 @@ func TestSelectLogsWithSigsExcluding(t *testing.T) {
 
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 3, addressC, 0, 10, 0)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	// AddressB should still have an unfulfilled log (requestID-B1)
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 1, addressB, 0, 3, 0)
@@ -1756,7 +1756,7 @@ func TestSelectLogsWithSigsExcluding(t *testing.T) {
 	// Should return nothing as requestID-B1 is before the block range
 	logs, err = orm.SelectIndexedLogsWithSigsExcluding(ctx, requestSigB, responseSigB, 1, addressB, 2, 13, 0)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 }
 
 func TestSelectLatestBlockNumberEventSigsAddrsWithConfs(t *testing.T) {
@@ -2026,7 +2026,7 @@ func TestNestedLogPollerBlocksQuery(t *testing.T) {
 	// Empty logs when block are not persisted
 	logs, err := th.ORM.SelectIndexedLogs(ctx, address, event, 1, []common.Hash{event}, evmtypes.Unconfirmed)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	// Persist block
 	require.NoError(t, th.ORM.InsertBlock(ctx, utils.RandomHash(), 10, time.Now(), 0))
@@ -2039,7 +2039,7 @@ func TestNestedLogPollerBlocksQuery(t *testing.T) {
 	// Empty logs when number of confirmations is too deep
 	logs, err = th.ORM.SelectIndexedLogs(ctx, address, event, 1, []common.Hash{event}, evmtypes.Confirmations(4))
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 }
 
 func TestInsertLogsWithBlock(t *testing.T) {
@@ -2114,7 +2114,7 @@ func TestInsertLogsWithBlock(t *testing.T) {
 				assert.Error(t, insertError)
 
 				assert.NoError(t, logsErr)
-				assert.Len(t, logs, 0)
+				assert.Empty(t, logs)
 
 				assert.Error(t, blockErr)
 			} else {
@@ -2175,7 +2175,7 @@ func TestInsertLogsInTx(t *testing.T) {
 
 			if tt.shouldRollback {
 				assert.Error(t, insertErr)
-				assert.Len(t, logsFromDb, 0)
+				assert.Empty(t, logsFromDb)
 			} else {
 				assert.NoError(t, insertErr)
 				assert.Len(t, logsFromDb, len(tt.logs))
@@ -2405,7 +2405,7 @@ func TestSelectOldestBlock(t *testing.T) {
 		block, err := o1.SelectOldestBlock(ctx, 0)
 		require.NoError(t, err)
 		require.NotNil(t, block)
-		require.Equal(t, block.BlockNumber, int64(13))
+		require.Equal(t, int64(13), block.BlockNumber)
 		require.Equal(t, block.BlockHash, common.HexToHash("0x1233"))
 	})
 	t.Run("Does not select blocks older than specified limit", func(t *testing.T) {
@@ -2415,7 +2415,7 @@ func TestSelectOldestBlock(t *testing.T) {
 		block, err := o1.SelectOldestBlock(ctx, 12)
 		require.NoError(t, err)
 		require.NotNil(t, block)
-		require.Equal(t, block.BlockNumber, int64(13))
+		require.Equal(t, int64(13), block.BlockNumber)
 		require.Equal(t, block.BlockHash, common.HexToHash("0x1233"))
 	})
 }

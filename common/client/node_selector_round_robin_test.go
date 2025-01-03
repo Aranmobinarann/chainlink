@@ -10,7 +10,7 @@ import (
 
 func TestRoundRobinNodeSelectorName(t *testing.T) {
 	selector := newNodeSelector[types.ID, RPCClient[types.ID, Head]](NodeSelectionModeRoundRobin, nil)
-	assert.Equal(t, selector.Name(), NodeSelectionModeRoundRobin)
+	assert.Equal(t, NodeSelectionModeRoundRobin, selector.Name())
 }
 
 func TestRoundRobinNodeSelector(t *testing.T) {

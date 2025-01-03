@@ -306,7 +306,7 @@ func (ds *datasource) setLatestBlocks(ctx context.Context, obs *v1types.Observat
 
 	// TODO: remove with https://smartcontract-it.atlassian.net/browse/BCF-2209
 	if len(latestBlocks) == 0 {
-		obsErr := fmt.Errorf("no blocks available")
+		obsErr := errors.New("no blocks available")
 		ds.zeroBlocksCounter.Inc()
 		obs.CurrentBlockNum.Err = obsErr
 		obs.CurrentBlockHash.Err = obsErr

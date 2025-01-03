@@ -2,6 +2,7 @@ package txmgr_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -55,7 +56,7 @@ func TestStuckTxDetector_Disabled(t *testing.T) {
 	t.Run("returns empty list if auto-purge feature is disabled", func(t *testing.T) {
 		txs, err := stuckTxDetector.DetectStuckTransactions(tests.Context(t), []common.Address{fromAddress}, 100)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 }
 
@@ -99,7 +100,7 @@ func TestStuckTxDetector_LoadPurgeBlockNumMap(t *testing.T) {
 		// Run detection logic on autoPurgeThreshold blocks past the latest broadcast attempt
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 }
 
@@ -121,7 +122,7 @@ func TestStuckTxDetector_FindPotentialStuckTxs(t *testing.T) {
 		_, fromAddress := cltest.MustInsertRandomKey(t, ethKeyStore)
 		stuckTxs, err := stuckTxDetector.FindUnconfirmedTxWithLowestNonce(ctx, []common.Address{fromAddress})
 		require.NoError(t, err)
-		require.Len(t, stuckTxs, 0)
+		require.Empty(t, stuckTxs)
 	})
 
 	t.Run("returns 1 unconfirmed transaction for each unique from address", func(t *testing.T) {
@@ -153,7 +154,7 @@ func TestStuckTxDetector_FindPotentialStuckTxs(t *testing.T) {
 		mustInsertUnconfirmedEthTxWithBroadcastPurgeAttempt(t, txStore, 0, fromAddress)
 		stuckTxs, err := stuckTxDetector.FindUnconfirmedTxWithLowestNonce(ctx, []common.Address{fromAddress})
 		require.NoError(t, err)
-		require.Len(t, stuckTxs, 0)
+		require.Empty(t, stuckTxs)
 	})
 
 	t.Run("excludes transactions with a in-progress attempt", func(t *testing.T) {
@@ -165,7 +166,7 @@ func TestStuckTxDetector_FindPotentialStuckTxs(t *testing.T) {
 		require.NoError(t, txStore.InsertTxAttempt(ctx, &attempt))
 		stuckTxs, err := stuckTxDetector.FindUnconfirmedTxWithLowestNonce(ctx, []common.Address{fromAddress})
 		require.NoError(t, err)
-		require.Len(t, stuckTxs, 0)
+		require.Empty(t, stuckTxs)
 	})
 
 	t.Run("excludes transactions with an insufficient funds attempt", func(t *testing.T) {
@@ -177,7 +178,7 @@ func TestStuckTxDetector_FindPotentialStuckTxs(t *testing.T) {
 		require.NoError(t, txStore.InsertTxAttempt(ctx, &attempt))
 		stuckTxs, err := stuckTxDetector.FindUnconfirmedTxWithLowestNonce(ctx, []common.Address{fromAddress})
 		require.NoError(t, err)
-		require.Len(t, stuckTxs, 0)
+		require.Empty(t, stuckTxs)
 	})
 }
 
@@ -217,7 +218,7 @@ func TestStuckTxDetector_DetectStuckTransactionsHeuristic(t *testing.T) {
 		// Run detection logic on the same block number as the latest broadcast attempt to stay within the autoPurgeThreshold
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("not stuck, Threshold amount of blocks have not passed since last purge", func(t *testing.T) {
@@ -234,7 +235,7 @@ func TestStuckTxDetector_DetectStuckTransactionsHeuristic(t *testing.T) {
 		// Run detection logic on autoPurgeThreshold blocks past the latest broadcast attempt
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("not stuck, MinAttempts amount of attempts have not been broadcasted", func(t *testing.T) {
@@ -248,7 +249,7 @@ func TestStuckTxDetector_DetectStuckTransactionsHeuristic(t *testing.T) {
 		// Run detection logic on autoPurgeThreshold blocks past the latest broadcast attempt
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("not stuck, transaction gas price is lower than market gas price", func(t *testing.T) {
@@ -262,7 +263,7 @@ func TestStuckTxDetector_DetectStuckTransactionsHeuristic(t *testing.T) {
 		// Run detection logic on autoPurgeThreshold blocks past the latest broadcast attempt
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("detects stuck transaction", func(t *testing.T) {
@@ -285,7 +286,7 @@ func TestStuckTxDetector_DetectStuckTransactionsHeuristic(t *testing.T) {
 		mustInsertUnconfirmedTxWithBroadcastAttemptsContainsEmptyBroadcastBeforeBlockNum(t, txStore, 0, fromAddress, autoPurgeMinAttempts, marketGasPrice.Add(oneGwei))
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, enabledAddresses, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 }
 
@@ -332,7 +333,7 @@ func TestStuckTxDetector_DetectStuckTransactionsZircuit(t *testing.T) {
 
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, []common.Address{fromAddress}, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("returns fraud transactions identified", func(t *testing.T) {
@@ -383,7 +384,7 @@ func TestStuckTxDetector_DetectStuckTransactionsZircuit(t *testing.T) {
 
 		ethClient.On("BatchCallContext", mock.Anything, mock.MatchedBy(func(b []rpc.BatchElem) bool {
 			return len(b) == 1 && cltest.BatchElemMatchesParams(b[0], attempts.Hash, "zirc_isQuarantined")
-		})).Return(fmt.Errorf("failed to fetch rpc"))
+		})).Return(errors.New("failed to fetch rpc"))
 
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, []common.Address{fromAddress}, blockNum)
 		require.NoError(t, err)
@@ -424,7 +425,7 @@ func TestStuckTxDetector_DetectStuckTransactionsZkEVM(t *testing.T) {
 
 		txs, err := stuckTxDetector.DetectStuckTransactions(ctx, []common.Address{fromAddress}, blockNum)
 		require.NoError(t, err)
-		require.Len(t, txs, 0)
+		require.Empty(t, txs)
 	})
 
 	t.Run("returns stuck transactions discarded by chain", func(t *testing.T) {

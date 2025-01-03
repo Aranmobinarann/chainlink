@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"strings"
 	"sync"
 	"time"
 
@@ -162,14 +163,20 @@ func NewNode[
 }
 
 func (n *node[CHAIN_ID, HEAD, RPC]) String() string {
-	s := fmt.Sprintf("(%s)%s", Primary.String(), n.name)
+	var s strings.Builder
+	s.WriteByte('(')
+	s.WriteString(Primary.String())
+	s.WriteByte(')')
+	s.WriteString(n.name)
 	if n.ws != nil {
-		s = s + fmt.Sprintf(":%s", n.ws.String())
+		s.WriteByte(':')
+		s.WriteString(n.ws.String())
 	}
 	if n.http != nil {
-		s = s + fmt.Sprintf(":%s", n.http.String())
+		s.WriteByte(':')
+		s.WriteString(n.http.String())
 	}
-	return s
+	return s.String()
 }
 
 func (n *node[CHAIN_ID, HEAD, RPC]) ConfiguredChainID() (chainID CHAIN_ID) {

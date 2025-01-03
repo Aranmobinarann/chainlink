@@ -353,7 +353,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_Success(t *testing.T) {
 		_, err = txmgr.GetGethSignedTx(attempt.SignedRawTx)
 		require.NoError(t, err)
 		assert.Equal(t, txmgrtypes.TxAttemptBroadcast, attempt.State)
-		require.Len(t, attempt.Receipts, 0)
+		require.Empty(t, attempt.Receipts)
 
 		// Check laterEthTx and it's attempt
 		// This was the later one sent so it has the higher nonce
@@ -376,7 +376,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_Success(t *testing.T) {
 		_, err = txmgr.GetGethSignedTx(attempt.SignedRawTx)
 		require.NoError(t, err)
 		assert.Equal(t, txmgrtypes.TxAttemptBroadcast, attempt.State)
-		require.Len(t, attempt.Receipts, 0)
+		require.Empty(t, attempt.Receipts)
 	})
 
 	rnd := int64(1000000000 + rand.Intn(5000))
@@ -427,7 +427,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_Success(t *testing.T) {
 		_, err = txmgr.GetGethSignedTx(attempt.SignedRawTx)
 		require.NoError(t, err)
 		assert.Equal(t, txmgrtypes.TxAttemptBroadcast, attempt.State)
-		require.Len(t, attempt.Receipts, 0)
+		require.Empty(t, attempt.Receipts)
 	})
 
 	t.Run("transaction simulation", func(t *testing.T) {
@@ -853,7 +853,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_ResumingFromCrash(t *testing.T) {
 		assert.Nil(t, etx.InitialBroadcastAt)
 		assert.True(t, etx.Error.Valid)
 		assert.Equal(t, "exceeds block gas limit", etx.Error.String)
-		assert.Len(t, etx.TxAttempts, 0)
+		assert.Empty(t, etx.TxAttempts)
 	})
 
 	t.Run("previous run assigned nonce and broadcast and is now in mempool", func(t *testing.T) {
@@ -1111,7 +1111,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_Errors(t *testing.T) {
 			require.Nil(t, etx.Sequence)
 			assert.True(t, etx.Error.Valid)
 			assert.Contains(t, etx.Error.String, "exceeds block gas limit")
-			assert.Len(t, etx.TxAttempts, 0)
+			assert.Empty(t, etx.TxAttempts)
 
 			// Check that the key had its nonce reset
 			var nonce evmtypes.Nonce
@@ -1770,7 +1770,7 @@ func TestEthBroadcaster_ProcessUnstartedEthTxs_KeystoreErrors(t *testing.T) {
 		require.NoError(t, err)
 
 		assert.Equal(t, txmgrcommon.TxUnstarted, etx.State)
-		assert.Len(t, etx.TxAttempts, 0)
+		assert.Empty(t, etx.TxAttempts)
 
 		// Check that the key did not have its nonce incremented
 		var nonce evmtypes.Nonce

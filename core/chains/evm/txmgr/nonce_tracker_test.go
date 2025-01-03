@@ -2,7 +2,6 @@ package txmgr_test
 
 import (
 	"errors"
-	"fmt"
 	"math/big"
 	"testing"
 
@@ -199,7 +198,7 @@ func TestNonceTracker_GetNextSequence(t *testing.T) {
 	t.Run("fails to get sequence if address doesn't exist in map and is disabled", func(t *testing.T) {
 		_, err := nonceTracker.GetNextSequence(ctx, addr)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), fmt.Sprintf("address disabled: %s", addr.Hex()))
+		require.Contains(t, err.Error(), "address disabled: "+addr.Hex())
 	})
 
 	t.Run("fails to get sequence if address is enabled, doesn't exist in map, and getSequenceForAddr fails", func(t *testing.T) {
@@ -210,7 +209,7 @@ func TestNonceTracker_GetNextSequence(t *testing.T) {
 
 		_, err := nonceTracker.GetNextSequence(ctx, addr)
 		require.Error(t, err)
-		require.Contains(t, err.Error(), fmt.Sprintf("failed to find next sequence for address: %s", addr.Hex()))
+		require.Contains(t, err.Error(), "failed to find next sequence for address: "+addr.Hex())
 	})
 
 	t.Run("gets next sequence successfully if there is no entry in map but address is enabled and getSequenceForAddr is successful", func(t *testing.T) {

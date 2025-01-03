@@ -2,12 +2,12 @@ package v1_2_0
 
 import (
 	"encoding/binary"
-	"fmt"
 	"math/rand"
 	"slices"
 	"testing"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
@@ -47,7 +47,7 @@ func TestOffRampGetDestinationTokensFromSourceTokens(t *testing.T) {
 		{
 			name: "rpc error",
 			outputChangeFn: func(outputs []rpclib.DataAndErr) []rpclib.DataAndErr {
-				outputs[2].Err = fmt.Errorf("some error")
+				outputs[2].Err = errors.New("some error")
 				return outputs
 			},
 			expErr: true,

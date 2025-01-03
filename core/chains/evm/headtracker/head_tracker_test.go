@@ -3,7 +3,6 @@ package headtracker_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math/big"
 	"slices"
 	"sync"
@@ -68,10 +67,10 @@ func TestHeadTracker_New(t *testing.T) {
 		Return(nil, mockEth.NewSub(t), nil)
 
 	orm := headtracker.NewORM(*testutils.FixtureChainID, db)
-	assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(1)))
+	assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(1)))
 	last := testutils.Head(16)
-	assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), last))
-	assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(10)))
+	assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), last))
+	assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(10)))
 
 	evmcfg := testutils.NewTestChainScopedConfig(t, nil)
 	ht := createHeadTracker(t, ethClient, evmcfg.EVM(), evmcfg.EVM().HeadTracker(), orm)
@@ -95,11 +94,11 @@ func TestHeadTracker_MarkFinalized_MarksAndTrimsTable(t *testing.T) {
 	orm := headtracker.NewORM(*testutils.FixtureChainID, db)
 
 	for idx := 0; idx < 200; idx++ {
-		assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(idx)))
+		assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), testutils.Head(idx)))
 	}
 
 	latest := testutils.Head(201)
-	assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), latest))
+	assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), latest))
 
 	ht := createHeadTracker(t, ethClient, config.EVM(), config.EVM().HeadTracker(), orm)
 	_, err := ht.headSaver.Load(tests.Context(t), latest.Number)
@@ -162,7 +161,7 @@ func TestHeadTracker_Get(t *testing.T) {
 			}
 
 			if test.initial != nil {
-				assert.Nil(t, orm.IdempotentInsertHead(tests.Context(t), test.initial))
+				assert.NoError(t, orm.IdempotentInsertHead(tests.Context(t), test.initial))
 			}
 
 			ht := createHeadTracker(t, ethClient, config.EVM(), config.EVM().HeadTracker(), orm)
@@ -462,7 +461,7 @@ func TestHeadTracker_ResubscribeOnSubscriptionError(t *testing.T) {
 	g.Eventually(func() bool {
 		report := ht.headTracker.HealthReport()
 		return !slices.ContainsFunc(maps.Values(report), func(e error) bool { return e != nil })
-	}, 5*time.Second, tests.TestInterval).Should(gomega.Equal(true))
+	}, 5*time.Second, tests.TestInterval).Should(gomega.BeTrue())
 
 	// trigger reconnect loop
 	headers.CloseCh()
@@ -533,7 +532,7 @@ func TestHeadTracker_Start_LoadsLatestChain(t *testing.T) {
 	h, err := orm.LatestHead(tests.Context(t))
 	require.NoError(t, err)
 	require.NotNil(t, h)
-	assert.Equal(t, h.Number, int64(3))
+	assert.Equal(t, int64(3), h.Number)
 }
 
 func TestHeadTracker_SwitchesToLongestChainWithHeadSamplingEnabled(t *testing.T) {
@@ -1186,7 +1185,7 @@ func TestHeadTracker_LatestAndFinalizedBlock(t *testing.T) {
 		htu := newHeadTrackerUniverse(t, opts{FinalityTagEnabled: true})
 		htu.ethClient.On("HeadByNumber", mock.Anything, (*big.Int)(nil)).Return(h13, nil).Once()
 		const expectedError = "failed to get latest finalized block"
-		htu.ethClient.On("LatestFinalizedBlock", mock.Anything).Return(nil, fmt.Errorf(expectedError)).Once()
+		htu.ethClient.On("LatestFinalizedBlock", mock.Anything).Return(nil, errors.New(expectedError)).Once()
 
 		_, _, err := htu.headTracker.LatestAndFinalizedBlock(ctx)
 		require.ErrorContains(t, err, expectedError)
@@ -1326,7 +1325,7 @@ func (u *headTrackerUniverse) Start(t *testing.T) {
 	g.Eventually(func() bool {
 		report := u.headBroadcaster.HealthReport()
 		return !slices.ContainsFunc(maps.Values(report), func(e error) bool { return e != nil })
-	}, 5*time.Second, tests.TestInterval).Should(gomega.Equal(true))
+	}, 5*time.Second, tests.TestInterval).Should(gomega.BeTrue())
 
 	t.Cleanup(func() {
 		u.Stop(t)

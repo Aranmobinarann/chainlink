@@ -7,6 +7,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/pkg/errors"
+
 	consensustypes "github.com/smartcontractkit/chainlink-common/pkg/capabilities/consensus/ocr3/types"
 	commoncodec "github.com/smartcontractkit/chainlink-common/pkg/codec"
 	commontypes "github.com/smartcontractkit/chainlink-common/pkg/types"
@@ -116,7 +118,7 @@ func (c *capEncoder) Encode(ctx context.Context, input values.Map) ([]byte, erro
 	}
 	unwrappedMap, ok := unwrappedInput.(map[string]any)
 	if !ok {
-		return nil, fmt.Errorf("expected unwrapped input to be a map")
+		return nil, errors.New("expected unwrapped input to be a map")
 	}
 	userPayload, err := c.codec.Encode(ctx, unwrappedMap, encoderName)
 	if err != nil {
@@ -143,7 +145,7 @@ func prependMetadataFields(meta consensustypes.Metadata, userPayload []byte) ([]
 
 	// 1. Version (1 byte)
 	if meta.Version > 255 {
-		return nil, fmt.Errorf("version must be between 0 and 255")
+		return nil, errors.New("version must be between 0 and 255")
 	}
 	result = append(result, byte(meta.Version))
 

@@ -690,7 +690,7 @@ func TestBroadcaster_BroadcastsAtCorrectHeights(t *testing.T) {
 	}
 
 	assert.Equal(t, len(logsOnBlocks), len(expectedLogsOnBlocks))
-	require.Equal(t, logsOnBlocks, expectedLogsOnBlocks)
+	require.Equal(t, expectedLogsOnBlocks, logsOnBlocks)
 }
 
 func TestBroadcaster_DeletesOldLogsAfterNumberOfHeads(t *testing.T) {
@@ -735,13 +735,13 @@ func TestBroadcaster_DeletesOldLogsAfterNumberOfHeads(t *testing.T) {
 
 	// the new listener should still receive 2 of the 3 logs
 	helper.requireBroadcastCount(8)
-	require.Equal(t, 2, len(listener3.received.getUniqueLogs()))
+	require.Len(t, listener3.received.getUniqueLogs(), 2)
 
 	helper.register(listener4, contract1, 1)
 	<-cltest.SimulateIncomingHeads(t, blocks.Slice(9, 12), helper.lb)
 
 	// but this one should receive none
-	require.Equal(t, 0, len(listener4.received.getUniqueLogs()))
+	require.Empty(t, listener4.received.getUniqueLogs())
 }
 
 func TestBroadcaster_DeletesOldLogsOnlyAfterFinalityDepth(t *testing.T) {
@@ -786,13 +786,13 @@ func TestBroadcaster_DeletesOldLogsOnlyAfterFinalityDepth(t *testing.T) {
 
 	// the new listener should still receive 3 logs because of finality depth being higher than max NumConfirmations
 	helper.requireBroadcastCount(9)
-	require.Equal(t, 3, len(listener3.received.getUniqueLogs()))
+	require.Len(t, listener3.received.getUniqueLogs(), 3)
 
 	helper.register(listener4, contract1, 1)
 	<-cltest.SimulateIncomingHeads(t, blocks.Slice(10, 12), helper.lb)
 
 	// but this one should receive none
-	require.Equal(t, 0, len(listener4.received.getUniqueLogs()))
+	require.Empty(t, listener4.received.getUniqueLogs())
 }
 
 func TestBroadcaster_FilterByTopicValues(t *testing.T) {

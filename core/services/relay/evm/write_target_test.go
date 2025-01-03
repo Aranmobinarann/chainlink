@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"math/big"
 	"testing"
 
@@ -54,7 +53,7 @@ func newMockedEncodeTransmissionInfo() ([]byte, error) {
 	var buffer bytes.Buffer
 	gasLimitBytes := info.GasLimit.Bytes()
 	if len(gasLimitBytes) > 80 {
-		return nil, fmt.Errorf("GasLimit too large")
+		return nil, errors.New("GasLimit too large")
 	}
 	paddedGasLimit := make([]byte, 80-len(gasLimitBytes))
 	buffer.Write(paddedGasLimit)

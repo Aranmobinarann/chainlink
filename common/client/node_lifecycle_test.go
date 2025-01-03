@@ -1593,7 +1593,7 @@ func TestUnit_NodeLifecycle_outOfSyncWithPool(t *testing.T) {
 	t.Run("skip if nLiveNodes is not configured", func(t *testing.T) {
 		node := newTestNode(t, testNodeOpts{})
 		outOfSync, liveNodes := node.isOutOfSyncWithPool()
-		assert.Equal(t, false, outOfSync)
+		assert.False(t, outOfSync)
 		assert.Equal(t, 0, liveNodes)
 	})
 	t.Run("skip if syncThreshold is not configured", func(t *testing.T) {
@@ -1601,7 +1601,7 @@ func TestUnit_NodeLifecycle_outOfSyncWithPool(t *testing.T) {
 		poolInfo := newMockPoolChainInfoProvider(t)
 		node.SetPoolChainInfoProvider(poolInfo)
 		outOfSync, liveNodes := node.isOutOfSyncWithPool()
-		assert.Equal(t, false, outOfSync)
+		assert.False(t, outOfSync)
 		assert.Equal(t, 0, liveNodes)
 	})
 	t.Run("panics on invalid selection mode", func(t *testing.T) {

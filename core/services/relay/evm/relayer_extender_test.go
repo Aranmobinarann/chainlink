@@ -42,7 +42,7 @@ func TestChainRelayExtenders(t *testing.T) {
 	relayExtenders, err := evmrelay.NewLegacyChains(testutils.Context(t), opts)
 	require.NoError(t, err)
 
-	require.Equal(t, len(relayExtenders), 2)
+	require.Len(t, relayExtenders, 2)
 	relayExtendersInstances := relayExtenders
 	for _, c := range relayExtendersInstances {
 		require.NoError(t, c.Start(testutils.Context(t)))

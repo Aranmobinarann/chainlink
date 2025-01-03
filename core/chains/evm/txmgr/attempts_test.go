@@ -1,7 +1,6 @@
 package txmgr_test
 
 import (
-	"fmt"
 	"math/big"
 	"testing"
 
@@ -216,7 +215,7 @@ func TestTxm_NewLegacyAttempt(t *testing.T) {
 	t.Run("verifies max gas price", func(t *testing.T) {
 		_, _, err := cks.NewCustomTxAttempt(tests.Context(t), txmgr.Tx{FromAddress: addr}, gas.EvmFee{GasPrice: assets.NewWeiI(100)}, 100, 0x0, lggr)
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), fmt.Sprintf("specified gas price of 100 wei would exceed max configured gas price of 50 wei for key %s", addr.String()))
+		assert.Contains(t, err.Error(), "specified gas price of 100 wei would exceed max configured gas price of 50 wei for key "+addr.String())
 	})
 }
 
@@ -253,7 +252,7 @@ func TestTxm_NewPurgeAttempt(t *testing.T) {
 		require.Equal(t, bumpedLegacy.String(), a.TxFee.GasPrice.String())
 		require.Nil(t, a.TxFee.GasTipCap)
 		require.Nil(t, a.TxFee.GasFeeCap)
-		require.Equal(t, true, a.IsPurgeAttempt)
+		require.True(t, a.IsPurgeAttempt)
 		require.Equal(t, []byte{}, a.Tx.EncodedPayload)
 		require.Equal(t, *big.NewInt(0), a.Tx.Value)
 	})
@@ -273,7 +272,7 @@ func TestTxm_NewPurgeAttempt(t *testing.T) {
 		require.NotNil(t, a.TxFee.GasFeeCap)
 		require.Equal(t, bumpedDynamicTip.String(), a.TxFee.GasTipCap.String())
 		require.Equal(t, bumpedDynamicFee.String(), a.TxFee.GasFeeCap.String())
-		require.Equal(t, true, a.IsPurgeAttempt)
+		require.True(t, a.IsPurgeAttempt)
 		require.Equal(t, []byte{}, a.Tx.EncodedPayload)
 		require.Equal(t, *big.NewInt(0), a.Tx.Value)
 	})
@@ -295,7 +294,7 @@ func TestTxm_NewPurgeAttempt(t *testing.T) {
 		require.Equal(t, bumpedLegacy.String(), bumpAttempt.TxFee.GasPrice.String())
 		require.Nil(t, bumpAttempt.TxFee.GasTipCap)
 		require.Nil(t, bumpAttempt.TxFee.GasFeeCap)
-		require.Equal(t, true, bumpAttempt.IsPurgeAttempt)
+		require.True(t, bumpAttempt.IsPurgeAttempt)
 		require.Equal(t, []byte{}, bumpAttempt.Tx.EncodedPayload)
 		require.Equal(t, *big.NewInt(0), bumpAttempt.Tx.Value)
 	})

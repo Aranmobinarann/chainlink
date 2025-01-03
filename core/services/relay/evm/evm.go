@@ -100,11 +100,11 @@ var _ commontypes.Relayer = &Relayer{}
 type UnimplementedOffchainConfigDigester struct{}
 
 func (e UnimplementedOffchainConfigDigester) ConfigDigest(ctx context.Context, config ocrtypes.ContractConfig) (ocrtypes.ConfigDigest, error) {
-	return ocrtypes.ConfigDigest{}, fmt.Errorf("unimplemented for this relayer")
+	return ocrtypes.ConfigDigest{}, errors.New("unimplemented for this relayer")
 }
 
 func (e UnimplementedOffchainConfigDigester) ConfigDigestPrefix(ctx context.Context) (ocrtypes.ConfigDigestPrefix, error) {
-	return 0, fmt.Errorf("unimplemented for this relayer")
+	return 0, errors.New("unimplemented for this relayer")
 }
 
 // [UnimplementedContractConfigTracker] satisfies the OCR ContractConfigTracker interface
@@ -115,30 +115,30 @@ func (u UnimplementedContractConfigTracker) Notify() <-chan struct{} {
 }
 
 func (u UnimplementedContractConfigTracker) LatestConfigDetails(ctx context.Context) (changedInBlock uint64, configDigest ocrtypes.ConfigDigest, err error) {
-	return 0, ocrtypes.ConfigDigest{}, fmt.Errorf("unimplemented for this relayer")
+	return 0, ocrtypes.ConfigDigest{}, errors.New("unimplemented for this relayer")
 }
 
 func (u UnimplementedContractConfigTracker) LatestConfig(ctx context.Context, changedInBlock uint64) (ocrtypes.ContractConfig, error) {
-	return ocrtypes.ContractConfig{}, fmt.Errorf("unimplemented for this relayer")
+	return ocrtypes.ContractConfig{}, errors.New("unimplemented for this relayer")
 }
 
 func (u UnimplementedContractConfigTracker) LatestBlockHeight(ctx context.Context) (blockHeight uint64, err error) {
-	return 0, fmt.Errorf("unimplemented for this relayer")
+	return 0, errors.New("unimplemented for this relayer")
 }
 
 // [UnimplementedContractTransmitter] satisfies the OCR ContractTransmitter interface
 type UnimplementedContractTransmitter struct{}
 
 func (u UnimplementedContractTransmitter) Transmit(context.Context, ocrtypes.ReportContext, ocrtypes.Report, []ocrtypes.AttributedOnchainSignature) error {
-	return fmt.Errorf("unimplemented for this relayer")
+	return errors.New("unimplemented for this relayer")
 }
 
 func (u UnimplementedContractTransmitter) FromAccount(ctx context.Context) (ocrtypes.Account, error) {
-	return "", fmt.Errorf("unimplemented for this relayer")
+	return "", errors.New("unimplemented for this relayer")
 }
 
 func (u UnimplementedContractTransmitter) LatestConfigDigestAndEpoch(ctx context.Context) (configDigest ocrtypes.ConfigDigest, epoch uint32, err error) {
-	return ocrtypes.ConfigDigest{}, 0, fmt.Errorf("unimplemented for this relayer")
+	return ocrtypes.ConfigDigest{}, 0, errors.New("unimplemented for this relayer")
 }
 
 type Relayer struct {
@@ -232,7 +232,7 @@ func NewRelayer(ctx context.Context, lggr logger.Logger, chain legacyevm.Chain, 
 	// Initialize write target capability if configuration is defined
 	if wCfg.ForwarderAddress() != nil && wCfg.FromAddress() != nil {
 		if wCfg.GasLimitDefault() == nil {
-			return nil, fmt.Errorf("unable to instantiate write target as default gas limit is not set")
+			return nil, errors.New("unable to instantiate write target as default gas limit is not set")
 		}
 
 		capability, err := NewWriteTarget(ctx, relayer, chain, *wCfg.GasLimitDefault(), lggr)
@@ -857,7 +857,7 @@ func generateTransmitterFrom(ctx context.Context, rargs commontypes.RelayArgs, e
 func (r *Relayer) NewContractWriter(_ context.Context, config []byte) (commontypes.ContractWriter, error) {
 	var cfg types.ChainWriterConfig
 	if err := json.Unmarshal(config, &cfg); err != nil {
-		return nil, fmt.Errorf("failed to unmarshall chain writer config err: %s", err)
+		return nil, fmt.Errorf("failed to unmarshall chain writer config err: %w", err)
 	}
 
 	cfg.MaxGasPrice = r.chain.Config().EVM().GasEstimator().PriceMax()
@@ -867,7 +867,7 @@ func (r *Relayer) NewContractWriter(_ context.Context, config []byte) (commontyp
 func (r *Relayer) NewContractReader(ctx context.Context, chainReaderConfig []byte) (commontypes.ContractReader, error) {
 	cfg := &types.ChainReaderConfig{}
 	if err := json.Unmarshal(chainReaderConfig, cfg); err != nil {
-		return nil, fmt.Errorf("failed to unmarshall chain reader config err: %s", err)
+		return nil, fmt.Errorf("failed to unmarshall chain reader config err: %w", err)
 	}
 
 	return NewChainReaderService(ctx, r.lggr, r.chain.LogPoller(), r.chain.HeadTracker(), r.chain.Client(), *cfg)

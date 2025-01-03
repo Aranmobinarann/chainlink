@@ -40,19 +40,19 @@ func CreateOrReplace(parsed url.URL, suffix string, withTemplate bool) (string, 
 	}
 	defer db.Close()
 
-	_, err = db.Exec(fmt.Sprintf("DROP DATABASE IF EXISTS %s", dbname))
+	_, err = db.Exec("DROP DATABASE IF EXISTS " + dbname)
 	if err != nil {
-		return "", fmt.Errorf("unable to drop postgres migrations test database: %v", err)
+		return "", fmt.Errorf("unable to drop postgres migrations test database: %w", err)
 	}
 	if withTemplate {
 		_, err = db.Exec(fmt.Sprintf("CREATE DATABASE %s WITH TEMPLATE %s", dbname, PristineDBName))
 	} else {
-		_, err = db.Exec(fmt.Sprintf("CREATE DATABASE %s", dbname))
+		_, err = db.Exec("CREATE DATABASE " + dbname)
 	}
 	if err != nil {
-		return "", fmt.Errorf("unable to create postgres test database with name '%s': %v", dbname, err)
+		return "", fmt.Errorf("unable to create postgres test database with name '%s': %w", dbname, err)
 	}
-	parsed.Path = fmt.Sprintf("/%s", dbname)
+	parsed.Path = "/" + dbname
 	return parsed.String(), nil
 }
 
@@ -73,9 +73,9 @@ func Drop(dbURL url.URL) error {
 	}
 	defer db.Close()
 
-	_, err = db.Exec(fmt.Sprintf("DROP DATABASE IF EXISTS %s", dbname))
+	_, err = db.Exec("DROP DATABASE IF EXISTS " + dbname)
 	if err != nil {
-		return fmt.Errorf("unable to drop postgres migrations test database: %v", err)
+		return fmt.Errorf("unable to drop postgres migrations test database: %w", err)
 	}
 	return nil
 }

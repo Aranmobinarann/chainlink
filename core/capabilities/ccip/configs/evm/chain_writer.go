@@ -1,6 +1,7 @@
 package evm
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
@@ -24,13 +25,13 @@ func ChainWriterConfigRaw(
 	execBatchGasLimit uint64,
 ) (evmrelaytypes.ChainWriterConfig, error) {
 	if fromAddress == common.HexToAddress("0x0") {
-		return evmrelaytypes.ChainWriterConfig{}, fmt.Errorf("fromAddress cannot be zero")
+		return evmrelaytypes.ChainWriterConfig{}, errors.New("fromAddress cannot be zero")
 	}
 	if commitGasLimit == 0 {
-		return evmrelaytypes.ChainWriterConfig{}, fmt.Errorf("commitGasLimit must be greater than zero")
+		return evmrelaytypes.ChainWriterConfig{}, errors.New("commitGasLimit must be greater than zero")
 	}
 	if execBatchGasLimit == 0 {
-		return evmrelaytypes.ChainWriterConfig{}, fmt.Errorf("execBatchGasLimit must be greater than zero")
+		return evmrelaytypes.ChainWriterConfig{}, errors.New("execBatchGasLimit must be greater than zero")
 	}
 
 	return evmrelaytypes.ChainWriterConfig{

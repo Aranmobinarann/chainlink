@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/hex"
 	"fmt"
 	"math"
 	"math/big"
@@ -222,7 +223,7 @@ type FullConfigFromLog struct {
 func FullConfigFromProductionConfigSet(unpacked configurator.ConfiguratorProductionConfigSet) (FullConfigFromLog, error) {
 	var transmitAccounts []ocrtypes.Account
 	for _, addr := range unpacked.OffchainTransmitters {
-		transmitAccounts = append(transmitAccounts, ocrtypes.Account(fmt.Sprintf("%x", addr)))
+		transmitAccounts = append(transmitAccounts, ocrtypes.Account(hex.EncodeToString(addr[:])))
 	}
 	var signers []ocrtypes.OnchainPublicKey
 	for _, addr := range unpacked.Signers {
@@ -254,7 +255,7 @@ func FullConfigFromProductionConfigSet(unpacked configurator.ConfiguratorProduct
 func FullConfigFromStagingConfigSet(unpacked configurator.ConfiguratorStagingConfigSet) (FullConfigFromLog, error) {
 	var transmitAccounts []ocrtypes.Account
 	for _, addr := range unpacked.OffchainTransmitters {
-		transmitAccounts = append(transmitAccounts, ocrtypes.Account(fmt.Sprintf("%x", addr)))
+		transmitAccounts = append(transmitAccounts, ocrtypes.Account(hex.EncodeToString(addr[:])))
 	}
 	var signers []ocrtypes.OnchainPublicKey
 	for _, addr := range unpacked.Signers {

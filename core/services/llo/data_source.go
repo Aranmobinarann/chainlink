@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -120,7 +121,7 @@ func (d *dataSource) Observe(ctx context.Context, streamValues llo.StreamValues,
 				mu.Lock()
 				errs = append(errs, ErrObservationFailed{streamID: streamID, reason: fmt.Sprintf("missing stream: %d", streamID)})
 				mu.Unlock()
-				promMissingStreamCount.WithLabelValues(fmt.Sprintf("%d", streamID)).Inc()
+				promMissingStreamCount.WithLabelValues(strconv.FormatUint(uint64(streamID), 10)).Inc()
 				return
 			}
 			run, trrs, err := stream.Run(ctx)
@@ -128,7 +129,7 @@ func (d *dataSource) Observe(ctx context.Context, streamValues llo.StreamValues,
 				mu.Lock()
 				errs = append(errs, ErrObservationFailed{inner: err, run: run, streamID: streamID, reason: "pipeline run failed"})
 				mu.Unlock()
-				promObservationErrorCount.WithLabelValues(fmt.Sprintf("%d", streamID)).Inc()
+				promObservationErrorCount.WithLabelValues(strconv.FormatUint(uint64(streamID), 10)).Inc()
 				// TODO: Consolidate/reduce telemetry. We should send all observation results in a single packet
 				// https://smartcontract-it.atlassian.net/browse/MERC-6290
 				d.t.EnqueueV3PremiumLegacy(run, trrs, streamID, opts, nil, err)

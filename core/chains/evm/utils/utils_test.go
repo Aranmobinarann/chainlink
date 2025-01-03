@@ -101,12 +101,12 @@ func TestClient_ParseEthereumAddress(t *testing.T) {
 		no0xPrefix := address[2:]
 		a2, err := parse(no0xPrefix)
 		assert.NoError(t, err)
-		assert.True(t, a1 == a2)
+		assert.Equal(t, a1, a2)
 		_, lowerErr := parse(strings.ToLower(address))
 		_, upperErr := parse(strings.ToUpper(address))
 		shouldBeError := multierr.Combine(lowerErr, upperErr)
 		assert.Error(t, shouldBeError)
-		assert.True(t, strings.Contains(shouldBeError.Error(), no0xPrefix))
+		assert.Contains(t, shouldBeError.Error(), no0xPrefix)
 	}
 	_, notHexErr := parse("0xCeci n'est pas une chaîne hexadécimale")
 	assert.Error(t, notHexErr)

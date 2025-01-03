@@ -11,7 +11,7 @@ import (
 
 func TestTotalDifficultyNodeSelectorName(t *testing.T) {
 	selector := newNodeSelector[types.ID, RPCClient[types.ID, Head]](NodeSelectionModeTotalDifficulty, nil)
-	assert.Equal(t, selector.Name(), NodeSelectionModeTotalDifficulty)
+	assert.Equal(t, NodeSelectionModeTotalDifficulty, selector.Name())
 }
 
 func TestTotalDifficultyNodeSelector(t *testing.T) {

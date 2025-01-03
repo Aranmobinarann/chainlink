@@ -130,7 +130,7 @@ func TestORM(t *testing.T) {
 	t.Run("InsertTx", func(t *testing.T) {
 		etx = cltest.NewEthTx(fromAddress)
 		require.NoError(t, orm.InsertTx(ctx, &etx))
-		assert.Greater(t, int(etx.ID), 0)
+		assert.Positive(t, etx.ID)
 		cltest.AssertCount(t, db, "evm.txes", 1)
 	})
 	var attemptL txmgr.TxAttempt
@@ -138,14 +138,14 @@ func TestORM(t *testing.T) {
 	t.Run("InsertTxAttempt", func(t *testing.T) {
 		attemptD = cltest.NewDynamicFeeEthTxAttempt(t, etx.ID)
 		require.NoError(t, orm.InsertTxAttempt(ctx, &attemptD))
-		assert.Greater(t, int(attemptD.ID), 0)
+		assert.Positive(t, attemptD.ID)
 		cltest.AssertCount(t, db, "evm.tx_attempts", 1)
 
 		attemptL = cltest.NewLegacyEthTxAttempt(t, etx.ID)
 		attemptL.State = txmgrtypes.TxAttemptBroadcast
 		attemptL.TxFee = gas.EvmFee{GasPrice: assets.NewWeiI(42)}
 		require.NoError(t, orm.InsertTxAttempt(ctx, &attemptL))
-		assert.Greater(t, int(attemptL.ID), 0)
+		assert.Positive(t, attemptL.ID)
 		cltest.AssertCount(t, db, "evm.tx_attempts", 2)
 	})
 	var r txmgr.Receipt
@@ -154,7 +154,7 @@ func TestORM(t *testing.T) {
 		id, err := orm.InsertReceipt(ctx, &r.Receipt)
 		r.ID = id
 		require.NoError(t, err)
-		assert.Greater(t, int(r.ID), 0)
+		assert.Positive(t, r.ID)
 		cltest.AssertCount(t, db, "evm.receipts", 1)
 	})
 	t.Run("FindTxWithAttempts", func(t *testing.T) {
@@ -1482,7 +1482,7 @@ func TestORM_CountUnconfirmedTransactions(t *testing.T) {
 
 	count, err := txStore.CountUnconfirmedTransactions(tests.Context(t), fromAddress, testutils.FixtureChainID)
 	require.NoError(t, err)
-	assert.Equal(t, int(count), 3)
+	assert.Equal(t, 3, int(count))
 }
 
 func TestORM_CountTransactionsByState(t *testing.T) {
@@ -1502,7 +1502,7 @@ func TestORM_CountTransactionsByState(t *testing.T) {
 
 	count, err := txStore.CountTransactionsByState(tests.Context(t), txmgrcommon.TxUnconfirmed, testutils.FixtureChainID)
 	require.NoError(t, err)
-	assert.Equal(t, int(count), 3)
+	assert.Equal(t, 3, int(count))
 }
 
 func TestORM_CountUnstartedTransactions(t *testing.T) {
@@ -1522,7 +1522,7 @@ func TestORM_CountUnstartedTransactions(t *testing.T) {
 
 	count, err := txStore.CountUnstartedTransactions(tests.Context(t), fromAddress, testutils.FixtureChainID)
 	require.NoError(t, err)
-	assert.Equal(t, int(count), 2)
+	assert.Equal(t, 2, int(count))
 }
 
 func TestORM_CheckTxQueueCapacity(t *testing.T) {
@@ -1648,8 +1648,8 @@ func TestORM_CreateTransaction(t *testing.T) {
 		}, ethClient.ConfiguredChainID())
 		assert.NoError(t, err)
 
-		assert.Greater(t, etx.ID, int64(0))
-		assert.Equal(t, etx.State, txmgrcommon.TxUnstarted)
+		assert.Positive(t, etx.ID)
+		assert.Equal(t, txmgrcommon.TxUnstarted, etx.State)
 		assert.Equal(t, gasLimit, etx.FeeLimit)
 		assert.Equal(t, fromAddress, etx.FromAddress)
 		assert.Equal(t, toAddress, etx.ToAddress)
@@ -1662,7 +1662,7 @@ func TestORM_CreateTransaction(t *testing.T) {
 		var dbEthTx txmgr.DbEthTx
 		require.NoError(t, db.Get(&dbEthTx, `SELECT * FROM evm.txes ORDER BY id ASC LIMIT 1`))
 
-		assert.Equal(t, dbEthTx.State, txmgrcommon.TxUnstarted)
+		assert.Equal(t, txmgrcommon.TxUnstarted, dbEthTx.State)
 		assert.Equal(t, gasLimit, dbEthTx.GasLimit)
 		assert.Equal(t, fromAddress, dbEthTx.FromAddress)
 		assert.Equal(t, toAddress, dbEthTx.ToAddress)
@@ -1705,7 +1705,7 @@ func TestORM_CreateTransaction(t *testing.T) {
 		}, ethClient.ConfiguredChainID())
 		assert.NoError(t, err)
 
-		assert.Greater(t, etx.ID, int64(0))
+		assert.Positive(t, etx.ID)
 		assert.Equal(t, fromAddress, etx.FromAddress)
 		assert.True(t, etx.SignalCallback)
 

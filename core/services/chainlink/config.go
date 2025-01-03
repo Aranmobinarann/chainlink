@@ -410,12 +410,40 @@ func (s *Secrets) TOMLString() (string, error) {
 	return string(b), nil
 }
 
+// Deprecated: use InvalidSecretsError instead
 var ErrInvalidSecrets = errors.New("invalid secrets")
+
+type InvalidSecretsError struct {
+	Err error
+}
+
+func (e *InvalidSecretsError) Error() string {
+	return fmt.Sprintf("invalid secrets: %v", e.Err)
+}
+
+func (e *InvalidSecretsError) Unwrap() error { return e.Err }
+
+func (e *InvalidSecretsError) Is(err error) bool {
+	if err == ErrInvalidSecrets {
+		return true
+	}
+	_, ok := err.(*InvalidSecretsError)
+	return ok
+}
+
+func (e *InvalidSecretsError) As(err any) bool {
+	terr, ok := err.(*InvalidSecretsError)
+	if !ok {
+		return false
+	}
+	terr.Err = e.Err
+	return true
+}
 
 // Validate validates every consitutent secret and return an accumulated error
 func (s *Secrets) Validate() error {
 	if err := commonconfig.Validate(s); err != nil {
-		return fmt.Errorf("%w: %s", ErrInvalidSecrets, err)
+		return &InvalidSecretsError{Err: err}
 	}
 	return nil
 }
@@ -437,7 +465,7 @@ func (s *Secrets) ValidateDB() error {
 	s.setDefaults()
 	v := &dbValidationType{s.Database}
 	if err := commonconfig.Validate(v); err != nil {
-		return fmt.Errorf("%w: %s", ErrInvalidSecrets, err)
+		return &InvalidSecretsError{Err: err}
 	}
 	return nil
 }

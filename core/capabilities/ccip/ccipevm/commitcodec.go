@@ -2,6 +2,7 @@ package ccipevm
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math/big"
 
@@ -96,7 +97,7 @@ func (c *CommitPluginCodecV1) Encode(ctx context.Context, report cciptypes.Commi
 func (c *CommitPluginCodecV1) Decode(ctx context.Context, bytes []byte) (cciptypes.CommitPluginReport, error) {
 	method, ok := ccipEncodingUtilsABI.Methods["exposeCommitReport"]
 	if !ok {
-		return cciptypes.CommitPluginReport{}, fmt.Errorf("missing method exposeCommitReport")
+		return cciptypes.CommitPluginReport{}, errors.New("missing method exposeCommitReport")
 	}
 
 	unpacked, err := method.Inputs.Unpack(bytes)

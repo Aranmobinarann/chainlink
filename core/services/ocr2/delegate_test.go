@@ -46,7 +46,7 @@ func TestGetEVMEffectiveTransmitterID(t *testing.T) {
 
 	txManager := txmmocks.NewMockEvmTxManager(t)
 	legacyChains := evmtest.NewLegacyChains(t, evmtest.TestChainOpts{DB: db, GeneralConfig: config, KeyStore: keyStore.Eth(), TxManager: txManager})
-	require.True(t, legacyChains.Len() > 0)
+	require.Positive(t, legacyChains.Len())
 
 	type testCase struct {
 		name                  string

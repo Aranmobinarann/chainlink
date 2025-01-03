@@ -1547,7 +1547,7 @@ func (lp *logPoller) FindLCA(ctx context.Context) (*LogPollerBlock, error) {
 	}
 
 	if latest == nil || oldest == nil {
-		return nil, fmt.Errorf("expected at least one block to be present in DB")
+		return nil, errors.New("expected at least one block to be present in DB")
 	}
 
 	lp.lggr.Debugf("Received request to find LCA. Searching in range [%d, %d]", oldest.BlockNumber, latest.BlockNumber)
@@ -1611,7 +1611,7 @@ func (lp *logPoller) FindLCA(ctx context.Context) (*LogPollerBlock, error) {
 	}
 
 	if !found {
-		return nil, fmt.Errorf("failed to find LCA, this means that whole database LogPoller state was reorged out of chain or RPC/Core node is misconfigured")
+		return nil, errors.New("failed to find LCA, this means that whole database LogPoller state was reorged out of chain or RPC/Core node is misconfigured")
 	}
 
 	lcaBlockNumber := latest.BlockNumber - int64(lcaI)

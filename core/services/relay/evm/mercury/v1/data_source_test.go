@@ -2,6 +2,7 @@ package v1
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 	"io"
 	"math/big"
@@ -244,7 +245,7 @@ func TestMercury_Observe(t *testing.T) {
 			assert.NoError(t, obs.Ask.Err)
 			assert.Equal(t, head.Number, obs.CurrentBlockNum.Val)
 			assert.NoError(t, obs.CurrentBlockNum.Err)
-			assert.Equal(t, fmt.Sprintf("%x", head.Hash), fmt.Sprintf("%x", obs.CurrentBlockHash.Val))
+			assert.Equal(t, fmt.Sprintf("%x", head.Hash), hex.EncodeToString(obs.CurrentBlockHash.Val))
 			assert.NoError(t, obs.CurrentBlockHash.Err)
 			assert.Equal(t, uint64(head.Timestamp.Unix()), obs.CurrentBlockTimestamp.Val)
 			assert.NoError(t, obs.CurrentBlockTimestamp.Err)
@@ -268,7 +269,7 @@ func TestMercury_Observe(t *testing.T) {
 			assert.EqualError(t, obs.Ask.Err, "task error 2")
 			assert.Equal(t, head.Number, obs.CurrentBlockNum.Val)
 			assert.NoError(t, obs.CurrentBlockNum.Err)
-			assert.Equal(t, fmt.Sprintf("%x", head.Hash), fmt.Sprintf("%x", obs.CurrentBlockHash.Val))
+			assert.Equal(t, fmt.Sprintf("%x", head.Hash), hex.EncodeToString(obs.CurrentBlockHash.Val))
 			assert.NoError(t, obs.CurrentBlockHash.Err)
 			assert.Equal(t, uint64(head.Timestamp.Unix()), obs.CurrentBlockTimestamp.Val)
 			assert.NoError(t, obs.CurrentBlockTimestamp.Err)
@@ -277,11 +278,11 @@ func TestMercury_Observe(t *testing.T) {
 			assert.EqualError(t, obs.MaxFinalizedBlockNumber.Err, "fetchMaxFinalizedBlockNum=false")
 		})
 		t.Run("makes partial observation using pipeline, if only some results have errored", func(t *testing.T) {
-			trrs[0].Result.Error = fmt.Errorf("task failed")
+			trrs[0].Result.Error = errors.New("task failed")
 			trrs[1].Result.Value = "33"
 			trrs[1].Result.Error = nil
 			trrs[2].Result.Value = nil
-			trrs[2].Result.Error = fmt.Errorf("task failed")
+			trrs[2].Result.Error = errors.New("task failed")
 
 			obs, err := ds.Observe(ctx, repts, false)
 			assert.NoError(t, err)
@@ -294,7 +295,7 @@ func TestMercury_Observe(t *testing.T) {
 			assert.EqualError(t, obs.Ask.Err, "task failed")
 		})
 		t.Run("returns error if at least one result is unparseable", func(t *testing.T) {
-			trrs[0].Result.Error = fmt.Errorf("task failed")
+			trrs[0].Result.Error = errors.New("task failed")
 			trrs[1].Result.Value = "foo"
 			trrs[1].Result.Error = nil
 			trrs[2].Result.Value = "123456"
@@ -325,7 +326,7 @@ func TestMercury_Observe(t *testing.T) {
 			obs, err := ds.Observe(ctx, repts, true)
 			assert.NoError(t, err)
 
-			assert.Len(t, obs.LatestBlocks, 0)
+			assert.Empty(t, obs.LatestBlocks)
 
 			ht2.AssertExpectations(t)
 		})
@@ -389,7 +390,7 @@ func TestMercury_Observe(t *testing.T) {
 
 			obs, err := ds.Observe(ctx, repts, true)
 			assert.Error(t, err)
-			assert.Equal(t, obs, v1.Observation{})
+			assert.Equal(t, v1.Observation{}, obs)
 		})
 	})
 }
@@ -442,7 +443,7 @@ func TestMercury_SetLatestBlocks(t *testing.T) {
 		assert.EqualError(t, obs.CurrentBlockHash.Err, "no blocks available")
 		assert.EqualError(t, obs.CurrentBlockTimestamp.Err, "no blocks available")
 
-		assert.Len(t, obs.LatestBlocks, 0)
+		assert.Empty(t, obs.LatestBlocks)
 		headTracker.AssertExpectations(t)
 	})
 }

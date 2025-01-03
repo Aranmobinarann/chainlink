@@ -3,7 +3,6 @@ package headtracker
 import (
 	"context"
 	"errors"
-	"fmt"
 	"math/big"
 
 	evmclient "github.com/smartcontractkit/chainlink/v2/core/chains/evm/client"
@@ -32,7 +31,7 @@ func (ht *simulatedHeadTracker) LatestAndFinalizedBlock(ctx context.Context) (*e
 	}
 
 	if latest == nil {
-		return nil, nil, fmt.Errorf("expected latest block to be valid")
+		return nil, nil, errors.New("expected latest block to be valid")
 	}
 
 	var finalizedBlock *evmtypes.Head
@@ -43,11 +42,11 @@ func (ht *simulatedHeadTracker) LatestAndFinalizedBlock(ctx context.Context) (*e
 	}
 
 	if err != nil {
-		return nil, nil, fmt.Errorf("simulatedHeadTracker failed to get finalized block")
+		return nil, nil, errors.New("simulatedHeadTracker failed to get finalized block")
 	}
 
 	if finalizedBlock == nil {
-		return nil, nil, fmt.Errorf("expected finalized block to be valid")
+		return nil, nil, errors.New("expected finalized block to be valid")
 	}
 
 	return latest, finalizedBlock, nil

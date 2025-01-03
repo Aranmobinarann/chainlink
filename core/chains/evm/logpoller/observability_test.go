@@ -1,7 +1,7 @@
 package logpoller
 
 import (
-	"fmt"
+	"errors"
 	"math/big"
 	"testing"
 	"time"
@@ -85,7 +85,7 @@ func TestMetricsAreProperlyPopulatedWithLabels(t *testing.T) {
 func TestNotPublishingDatasetSizeInCaseOfError(t *testing.T) {
 	orm := createObservedORM(t, 420)
 
-	_, err := withObservedQueryAndResults(orm, "errorQuery", func() ([]string, error) { return nil, fmt.Errorf("error") })
+	_, err := withObservedQueryAndResults(orm, "errorQuery", func() ([]string, error) { return nil, errors.New("error") })
 	require.Error(t, err)
 
 	require.Equal(t, 1, counterFromHistogramByLabels(t, orm.queryDuration, "420", "errorQuery", "read"))
@@ -95,7 +95,7 @@ func TestNotPublishingDatasetSizeInCaseOfError(t *testing.T) {
 func TestMetricsAreProperlyPopulatedForWrites(t *testing.T) {
 	orm := createObservedORM(t, 420)
 	require.NoError(t, withObservedExec(orm, "execQuery", create, func() error { return nil }))
-	require.Error(t, withObservedExec(orm, "execQuery", create, func() error { return fmt.Errorf("error") }))
+	require.Error(t, withObservedExec(orm, "execQuery", create, func() error { return errors.New("error") }))
 
 	require.Equal(t, 2, counterFromHistogramByLabels(t, orm.queryDuration, "420", "execQuery", "create"))
 }

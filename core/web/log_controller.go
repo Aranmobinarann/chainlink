@@ -1,11 +1,11 @@
 package web
 
 import (
-	"fmt"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/pkg/errors"
 	"go.uber.org/zap/zapcore"
 
 	"github.com/smartcontractkit/chainlink/v2/core/logger/audit"
@@ -57,7 +57,7 @@ func (cc *LogController) Patch(c *gin.Context) {
 
 	// Validate request params
 	if request.Level == "" && request.SqlEnabled == nil {
-		jsonAPIError(c, http.StatusBadRequest, fmt.Errorf("please check request params, no params configured"))
+		jsonAPIError(c, http.StatusBadRequest, errors.New("please check request params, no params configured"))
 		return
 	}
 

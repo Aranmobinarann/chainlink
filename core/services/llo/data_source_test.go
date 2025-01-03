@@ -164,7 +164,7 @@ func Test_DataSource(t *testing.T) {
 			assert.Equal(t, 1, int(pkt.streamID))
 			assert.Equal(t, opts, pkt.opts)
 			assert.Equal(t, "2181", pkt.val.(*llo.Decimal).String())
-			assert.Nil(t, pkt.err)
+			assert.NoError(t, pkt.err)
 		})
 	})
 }

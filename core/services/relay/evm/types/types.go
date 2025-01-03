@@ -313,7 +313,7 @@ func ChainReaderConfigFromBytes(bts []byte) (ChainReaderConfig, error) {
 
 	var cfg ChainReaderConfig
 	if err := decoder.Decode(&cfg); err != nil {
-		return cfg, fmt.Errorf("failed to unmarshal chain reader config err: %s", err)
+		return cfg, fmt.Errorf("failed to unmarshal chain reader config err: %w", err)
 	}
 
 	return cfg, nil

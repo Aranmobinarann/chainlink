@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math/big"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -247,7 +248,7 @@ func (e *Tx[CHAIN_ID, ADDR, TX_HASH, BLOCK_HASH, SEQ, FEE]) GetError() error {
 
 // GetID allows Tx to be used as jsonapi.MarshalIdentifier
 func (e *Tx[CHAIN_ID, ADDR, TX_HASH, BLOCK_HASH, SEQ, FEE]) GetID() string {
-	return fmt.Sprintf("%d", e.ID)
+	return strconv.FormatInt(e.ID, 10)
 }
 
 // GetMeta returns an Tx's meta in struct form, unmarshalling it from JSON first.

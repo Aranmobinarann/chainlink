@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"sort"
 
+	"github.com/pkg/errors"
+
 	"github.com/smartcontractkit/chainlink/v2/core/services/ocr2/plugins/functions/config"
 	"github.com/smartcontractkit/chainlink/v2/core/services/ocr2/plugins/functions/encoding"
 )
@@ -16,7 +18,7 @@ func CanAggregate(N int, F int, observations []*encoding.ProcessedRequest) bool 
 
 func Aggregate(aggMethod config.AggregationMethod, observations []*encoding.ProcessedRequest) (*encoding.ProcessedRequest, error) {
 	if len(observations) == 0 {
-		return nil, fmt.Errorf("empty observation list passed for aggregation")
+		return nil, errors.New("empty observation list passed for aggregation")
 	}
 	var errored []*encoding.ProcessedRequest
 	var successful []*encoding.ProcessedRequest

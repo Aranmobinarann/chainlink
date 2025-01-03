@@ -1,7 +1,6 @@
 package types
 
 import (
-	"errors"
 	"fmt"
 	"math/big"
 	"reflect"
@@ -48,7 +47,7 @@ func assertBigIntBounds(t *testing.T, tpe *ABIEncodingType, min, max *big.Int) {
 	sbi = reflect.ValueOf(max).Convert(tpe.checked).Interface().(SizedBigInt)
 	assert.NoError(t, sbi.Verify())
 	sbi = reflect.ValueOf(minMinusOne).Convert(tpe.checked).Interface().(SizedBigInt)
-	assert.True(t, errors.Is(types.ErrInvalidType, sbi.Verify()))
+	assert.ErrorIs(t, types.ErrInvalidType, sbi.Verify())
 	sbi = reflect.ValueOf(maxPlusOne).Convert(tpe.checked).Interface().(SizedBigInt)
-	assert.True(t, errors.Is(types.ErrInvalidType, sbi.Verify()))
+	assert.ErrorIs(t, types.ErrInvalidType, sbi.Verify())
 }

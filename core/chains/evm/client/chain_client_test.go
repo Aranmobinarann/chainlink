@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"math/big"
 	"net/http/httptest"
 	"net/url"
@@ -156,7 +155,7 @@ func TestEthClient_PendingNonceAt(t *testing.T) {
 	require.NoError(t, err)
 
 	var expected uint64 = 256
-	require.Equal(t, result, expected)
+	require.Equal(t, expected, result)
 }
 
 func TestEthClient_BalanceAt(t *testing.T) {
@@ -325,7 +324,7 @@ func TestEthClient_HeaderByNumber(t *testing.T) {
 			`{"difficulty":"0xf3a00","extraData":"0xd883010503846765746887676f312e372e318664617277696e","gasLimit":"0xffc001","gasUsed":"0x0","hash":"0x41800b5c3f1717687d85fc9018faac0a6e90b39deaa0b99e7fe4fe796ddeb26a","logsBloom":"0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","miner":"0xd1aeb42885a43b72b518182ef893125814811048","mixHash":"0x0f98b15f1a4901a7e9204f3c500a7bd527b3fb2c3340e12176a44b83e414a69e","nonce":"0x0ece08ea8c49dfd9","number":"0x1","parentHash":"0x41941023680923e0fe4d74a34bdac8141f2540e3ae90623718e47d66d1ca4a2d","receiptsRoot":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421","sha3Uncles":"0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347","size":"0x218","stateRoot":"0xc7b01007a10da045eacb90385887dd0c38fcb5db7393006bdde24b93873c334b","timestamp":"0x58318da2","totalDifficulty":"0x1f3a00","transactions":[],"transactionsRoot":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421","uncles":[]}`},
 		{"happy parity", expectedBlockNum, expectedBlockNum.Int64(), nil,
 			`{"author":"0xd1aeb42885a43b72b518182ef893125814811048","difficulty":"0xf3a00","extraData":"0xd883010503846765746887676f312e372e318664617277696e","gasLimit":"0xffc001","gasUsed":"0x0","hash":"0x41800b5c3f1717687d85fc9018faac0a6e90b39deaa0b99e7fe4fe796ddeb26a","logsBloom":"0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","miner":"0xd1aeb42885a43b72b518182ef893125814811048","mixHash":"0x0f98b15f1a4901a7e9204f3c500a7bd527b3fb2c3340e12176a44b83e414a69e","nonce":"0x0ece08ea8c49dfd9","number":"0x1","parentHash":"0x41941023680923e0fe4d74a34bdac8141f2540e3ae90623718e47d66d1ca4a2d","receiptsRoot":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421","sealFields":["0xa00f98b15f1a4901a7e9204f3c500a7bd527b3fb2c3340e12176a44b83e414a69e","0x880ece08ea8c49dfd9"],"sha3Uncles":"0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347","size":"0x218","stateRoot":"0xc7b01007a10da045eacb90385887dd0c38fcb5db7393006bdde24b93873c334b","timestamp":"0x58318da2","totalDifficulty":"0x1f3a00","transactions":[],"transactionsRoot":"0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421","uncles":[]}`},
-		{"missing header", expectedBlockNum, 0, fmt.Errorf("RPCClient returned error (eth-primary-rpc-0): not found"),
+		{"missing header", expectedBlockNum, 0, errors.New("RPCClient returned error (eth-primary-rpc-0): not found"),
 			`null`},
 	}
 
@@ -350,7 +349,7 @@ func TestEthClient_HeaderByNumber(t *testing.T) {
 				var blockNum hexutil.Big
 				err := blockNum.UnmarshalText([]byte(blockNumStr))
 				if assert.NoError(t, err) && assert.Equal(t, test.expectedRequestBlock, blockNum.ToInt()) &&
-					assert.Equal(t, false, arr[1].Bool()) {
+					assert.False(t, arr[1].Bool()) {
 					resp.Result = test.rpcResp
 				}
 				return
@@ -491,7 +490,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.Fatal)
+		assert.Equal(t, commonclient.Fatal, errType)
 	})
 
 	t.Run("returns TransactionAlreadyKnown error type when error message is nonce too low", func(t *testing.T) {
@@ -517,7 +516,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.TransactionAlreadyKnown)
+		assert.Equal(t, commonclient.TransactionAlreadyKnown, errType)
 	})
 
 	t.Run("returns Successful error type when there is no error message", func(t *testing.T) {
@@ -542,7 +541,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.NoError(t, err)
-		assert.Equal(t, errType, commonclient.Successful)
+		assert.Equal(t, commonclient.Successful, errType)
 	})
 
 	t.Run("returns Underpriced error type when transaction is terminally underpriced", func(t *testing.T) {
@@ -568,7 +567,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.Underpriced)
+		assert.Equal(t, commonclient.Underpriced, errType)
 	})
 
 	t.Run("returns Unsupported error type when error message is queue full", func(t *testing.T) {
@@ -594,7 +593,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.Unsupported)
+		assert.Equal(t, commonclient.Unsupported, errType)
 	})
 
 	t.Run("returns Retryable error type when there is a transaction gap", func(t *testing.T) {
@@ -620,7 +619,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.Retryable)
+		assert.Equal(t, commonclient.Retryable, errType)
 	})
 
 	t.Run("returns InsufficientFunds error type when the sender address doesn't have enough funds", func(t *testing.T) {
@@ -646,7 +645,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.InsufficientFunds)
+		assert.Equal(t, commonclient.InsufficientFunds, errType)
 	})
 
 	t.Run("returns ExceedsFeeCap error type when gas price is too high for the node", func(t *testing.T) {
@@ -672,7 +671,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.ExceedsMaxFee)
+		assert.Equal(t, commonclient.ExceedsMaxFee, errType)
 	})
 
 	t.Run("returns Unknown error type when the error can't be categorized", func(t *testing.T) {
@@ -698,7 +697,7 @@ func TestEthClient_SendTransactionReturnCode(t *testing.T) {
 
 		errType, err := ethClient.SendTransactionReturnCode(tests.Context(t), tx, fromAddress)
 		assert.Error(t, err)
-		assert.Equal(t, errType, commonclient.Unknown)
+		assert.Equal(t, commonclient.Unknown, errType)
 	})
 }
 
@@ -864,7 +863,7 @@ func TestEthClient_ErroringClient(t *testing.T) {
 
 	tx := testutils.NewLegacyTransaction(uint64(42), testutils.NewAddress(), big.NewInt(142), 242, big.NewInt(342), []byte{1, 2, 3})
 	code, err := erroringClient.SendTransactionReturnCode(ctx, tx, common.Address{})
-	require.Equal(t, code, commonclient.Unknown)
+	require.Equal(t, commonclient.Unknown, code)
 	require.Equal(t, err, txSenderNotStarted)
 
 	_, err = erroringClient.NonceAt(ctx, common.Address{}, nil)

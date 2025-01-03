@@ -1,7 +1,6 @@
 package types
 
 import (
-	"errors"
 	"math/big"
 	"reflect"
 	"testing"
@@ -213,7 +212,7 @@ func TestCodecEntry(t *testing.T) {
 		ct := entry.CheckedType()
 		require.Equal(t, 2, ct.NumField())
 		args := entry.Args()
-		require.Equal(t, 2, len(args))
+		require.Len(t, args, 2)
 		f0 := ct.Field(0)
 		assert.Equal(t, "F0", f0.Name)
 		assert.Equal(t, "F0", args[0].Name)
@@ -235,7 +234,7 @@ func TestCodecEntry(t *testing.T) {
 		ct := entry.CheckedType()
 		require.Equal(t, 2, ct.NumField())
 		args := entry.Args()
-		require.Equal(t, 2, len(args))
+		require.Len(t, args, 2)
 		f0 := ct.Field(0)
 		assert.Equal(t, "F1", f0.Name)
 		assert.Equal(t, reflect.TypeOf((*int64)(nil)), f0.Type)
@@ -249,7 +248,7 @@ func TestCodecEntry(t *testing.T) {
 		anyType, err := abi.NewType("int16[3]", "", []abi.ArgumentMarshaling{})
 		require.NoError(t, err)
 		entry := NewCodecEntry(abi.Arguments{{Name: "Name", Type: anyType}, {Name: "Name", Type: anyType}}, nil, nil)
-		assert.True(t, errors.Is(entry.Init(), commontypes.ErrInvalidConfig))
+		assert.ErrorIs(t, entry.Init(), commontypes.ErrInvalidConfig)
 	})
 
 	t.Run("Indexed basic types leave their native and checked types as-is", func(t *testing.T) {
@@ -298,7 +297,7 @@ func TestCodecEntry(t *testing.T) {
 				{Name: "Name3", Type: anyType, Indexed: true},
 				{Name: "Name4", Type: anyType, Indexed: true},
 			}, nil, nil)
-		require.True(t, errors.Is(entry.Init(), commontypes.ErrInvalidConfig))
+		require.ErrorIs(t, entry.Init(), commontypes.ErrInvalidConfig)
 	})
 
 	// TODO: when the TODO on
@@ -308,7 +307,7 @@ func TestCodecEntry(t *testing.T) {
 		anyType, err := abi.NewType("int256[2]", "", []abi.ArgumentMarshaling{})
 		require.NoError(t, err)
 		entry := NewCodecEntry(abi.Arguments{{Name: "Name", Type: anyType, Indexed: true}}, nil, nil)
-		assert.True(t, errors.Is(entry.Init(), commontypes.ErrInvalidConfig))
+		assert.ErrorIs(t, entry.Init(), commontypes.ErrInvalidConfig)
 	})
 
 	t.Run("Modifier returns provided modifier", func(t *testing.T) {

@@ -608,7 +608,7 @@ func getPricesFromBridgeTaskByTelemetryField(lggr logger.Logger, bridgeTask pipe
 	for _, trr := range tasksWithTags {
 		attributes, err := parseTelemetryAttributes(trr.Task.TaskTags())
 		if err != nil {
-			lggr.Warnw(fmt.Sprintf("found telemetry attributes but cannot them, taskTags=%s", trr.Task.TaskTags()), "err", err)
+			lggr.Warnw("found telemetry attributes but cannot them, taskTags="+trr.Task.TaskTags(), "err", err)
 			continue
 		}
 
@@ -640,7 +640,7 @@ func parsePriceFromTask(lggr logger.Logger, trr pipeline.TaskRunResult) float64 
 	}
 	val, err := getResultFloat64(&trr)
 	if err != nil {
-		lggr.Warnw(fmt.Sprintf("cannot parse EA telemetry price to float64, DOT id %s", trr.Task.DotID()), "task_type", trr.Task.Type(), "task_tags", trr.Task.TaskTags(), "err", err)
+		lggr.Warnw("cannot parse EA telemetry price to float64, DOT id "+trr.Task.DotID(), "task_type", trr.Task.Type(), "task_tags", trr.Task.TaskTags(), "err", err)
 	}
 	return val
 }

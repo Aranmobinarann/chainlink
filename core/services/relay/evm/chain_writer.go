@@ -8,6 +8,7 @@ import (
 
 	"github.com/ethereum/go-ethereum/accounts/abi"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/pkg/errors"
 
 	"github.com/smartcontractkit/chainlink-common/pkg/logger"
 	commonservices "github.com/smartcontractkit/chainlink-common/pkg/services"
@@ -34,7 +35,7 @@ var _ ChainWriterService = (*chainWriter)(nil)
 
 func NewChainWriterService(logger logger.Logger, client evmclient.Client, txm evmtxmgr.TxManager, estimator gas.EvmFeeEstimator, config types.ChainWriterConfig) (ChainWriterService, error) {
 	if config.MaxGasPrice == nil {
-		return nil, fmt.Errorf("max gas price is required")
+		return nil, errors.New("max gas price is required")
 	}
 
 	w := chainWriter{
@@ -183,7 +184,7 @@ func (w *chainWriter) GetTransactionStatus(ctx context.Context, transactionID st
 // (if the chain doesn't support dynamic TXs) the legacy GasPrice is used.
 func (w *chainWriter) GetFeeComponents(ctx context.Context) (*commontypes.ChainFeeComponents, error) {
 	if w.ge == nil {
-		return nil, fmt.Errorf("gas estimator not available")
+		return nil, errors.New("gas estimator not available")
 	}
 
 	fee, _, err := w.ge.GetFee(ctx, nil, 0, w.maxGasPrice, nil, nil)

@@ -75,7 +75,7 @@ func Test_Transmitter_Transmit(t *testing.T) {
 			require.NoError(t, err)
 
 			// ensure it was added to the queue
-			require.Equal(t, mt.servers[sURL].q.(*transmitQueue).pq.Len(), 1)
+			require.Equal(t, 1, mt.servers[sURL].q.(*transmitQueue).pq.Len())
 			assert.Equal(t, &Transmission{
 				ServerURL:    sURL,
 				ConfigDigest: digest,
@@ -83,7 +83,7 @@ func Test_Transmitter_Transmit(t *testing.T) {
 				Report:       report,
 				Sigs:         sigs,
 			}, mt.servers[sURL].q.(*transmitQueue).pq.Pop().(*Transmission))
-			require.Equal(t, mt.servers[sURL2].q.(*transmitQueue).pq.Len(), 1)
+			require.Equal(t, 1, mt.servers[sURL2].q.(*transmitQueue).pq.Len())
 			assert.Equal(t, &Transmission{
 				ServerURL:    sURL2,
 				ConfigDigest: digest,
@@ -91,7 +91,7 @@ func Test_Transmitter_Transmit(t *testing.T) {
 				Report:       report,
 				Sigs:         sigs,
 			}, mt.servers[sURL2].q.(*transmitQueue).pq.Pop().(*Transmission))
-			require.Equal(t, mt.servers[sURL3].q.(*transmitQueue).pq.Len(), 1)
+			require.Equal(t, 1, mt.servers[sURL3].q.(*transmitQueue).pq.Len())
 			assert.Equal(t, &Transmission{
 				ServerURL:    sURL3,
 				ConfigDigest: digest,

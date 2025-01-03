@@ -3,7 +3,6 @@ package toml
 import (
 	"bytes"
 	"embed"
-	"fmt"
 	"io"
 	"log"
 	"os"
@@ -83,7 +82,7 @@ func init() {
 	}
 
 	// use evm overrides specifically
-	evmDir := fmt.Sprintf("%s/evm", dir)
+	evmDir := dir + "/evm"
 
 	// Read directory contents for evm only
 	entries, err := os.ReadDir(evmDir)

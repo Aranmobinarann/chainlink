@@ -3,6 +3,7 @@ package streams
 import (
 	"context"
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
@@ -47,7 +48,7 @@ func (d *Delegate) ServicesForSpec(ctx context.Context, jb job.Job) (services []
 		return nil, errors.New("streamID is required to be present for stream specs")
 	}
 	id := *jb.StreamID
-	lggr := d.lggr.Named(fmt.Sprintf("%d", id)).With("streamID", id)
+	lggr := d.lggr.Named(strconv.FormatUint(uint64(id), 10)).With("streamID", id)
 
 	rrs := ocrcommon.NewResultRunSaver(d.runner, lggr, d.cfg.MaxSuccessfulRuns(), d.cfg.ResultWriteQueueDepth())
 	services = append(services, rrs, &StreamService{

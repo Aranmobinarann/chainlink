@@ -2,6 +2,7 @@ package logpoller_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"math/big"
@@ -102,7 +103,7 @@ func BenchmarkSelectLogsCreatedAfter(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		logs, err := o.SelectLogsCreatedAfter(ctx, address, event, searchDate, 500)
-		require.NotZero(b, len(logs))
+		require.NotEmpty(b, logs)
 		require.NoError(b, err)
 	}
 }
@@ -134,21 +135,21 @@ func TestPopulateLoadedDB(t *testing.T) {
 		lgs, err1 := o.SelectLogsDataWordRange(ctx, address1, event1, 0, logpoller.EvmWord(50000), logpoller.EvmWord(50020), 0)
 		require.NoError(t, err1)
 		// 10 since every other log is for address1
-		require.Equal(t, 10, len(lgs))
+		require.Len(t, lgs, 10)
 	}()
 
 	func() {
 		defer logRuntime(t, time.Now())
 		lgs, err1 := o.SelectIndexedLogs(ctx, address2, event1, 1, []common.Hash{logpoller.EvmWord(50000), logpoller.EvmWord(50020)}, 0)
 		require.NoError(t, err1)
-		require.Equal(t, 2, len(lgs))
+		require.Len(t, lgs, 2)
 	}()
 
 	func() {
 		defer logRuntime(t, time.Now())
 		lgs, err1 := o.SelectIndexedLogsTopicRange(ctx, address1, event1, 1, logpoller.EvmWord(50000), logpoller.EvmWord(50020), 0)
 		require.NoError(t, err1)
-		require.Equal(t, 10, len(lgs))
+		require.Len(t, lgs, 10)
 	}()
 }
 
@@ -190,7 +191,7 @@ func TestLogPoller_Integration(t *testing.T) {
 	// We should immediately have at least logs 4-7
 	logs, err := th.LogPoller.Logs(ctx, 4, 7, EmitterABI.Events["Log1"].ID, th.EmitterAddress1)
 	require.NoError(t, err)
-	require.Equal(t, 4, len(logs))
+	require.Len(t, logs, 4)
 
 	// Once the backup poller runs we should also have the log from block 3
 	testutils.RequireEventually(t, func() bool {
@@ -213,7 +214,7 @@ func TestLogPoller_Integration(t *testing.T) {
 	// Still shouldn't have any Log2 logs yet
 	logs, err = th.LogPoller.Logs(ctx, 2, 7, EmitterABI.Events["Log2"].ID, th.EmitterAddress1)
 	require.NoError(t, err)
-	require.Len(t, logs, 0)
+	require.Empty(t, logs)
 
 	// Replay only from block 4, so we should see logs in block 4,5,6,7 (4 logs)
 	require.NoError(t, th.LogPoller.Replay(testutils.Context(t), 4))
@@ -221,7 +222,7 @@ func TestLogPoller_Integration(t *testing.T) {
 	// We should immediately see 4 logs2 logs.
 	logs, err = th.LogPoller.Logs(ctx, 2, 7, EmitterABI.Events["Log2"].ID, th.EmitterAddress1)
 	require.NoError(t, err)
-	assert.Equal(t, 4, len(logs))
+	assert.Len(t, logs, 4)
 
 	assert.NoError(t, th.LogPoller.Close())
 
@@ -280,7 +281,7 @@ func Test_BackupLogPoller(t *testing.T) {
 
 			filters, err := th.ORM.LoadFilters(ctx)
 			require.NoError(t, err)
-			require.Equal(t, 1, len(filters))
+			require.Len(t, filters, 1)
 			require.Equal(t, filter1, filters["filter1"])
 
 			err = th.LogPoller.RegisterFilter(ctx,
@@ -670,7 +671,7 @@ func TestLogPoller_BlockTimestamps(t *testing.T) {
 	require.NoError(t, err)
 
 	// Logs should have correct timestamps
-	require.NotZero(t, len(lg1))
+	require.NotEmpty(t, lg1)
 	b, _ := th.Client.BlockByHash(ctx, lg1[0].BlockHash)
 	t.Log(len(lg1), lg1[0].BlockTimestamp.String())
 	assert.Equal(t, int64(b.Time()), lg1[0].BlockTimestamp.UTC().Unix(), time1)
@@ -842,7 +843,7 @@ func TestLogPoller_PollAndSaveLogs(t *testing.T) {
 			// No logs.
 			lgs, err := th.ORM.SelectLogsByBlockRange(testutils.Context(t), 1, 1)
 			require.NoError(t, err)
-			assert.Equal(t, 0, len(lgs))
+			assert.Empty(t, lgs)
 			th.assertHaveCanonical(t, 1, 1)
 
 			// Polling again should be a noop, since we are at the latest.
@@ -868,7 +869,7 @@ func TestLogPoller_PollAndSaveLogs(t *testing.T) {
 			assert.Equal(t, int64(2), latest.BlockNumber)
 			lgs, err = th.ORM.SelectLogsByBlockRange(testutils.Context(t), 1, 3)
 			require.NoError(t, err)
-			require.Equal(t, 1, len(lgs))
+			require.Len(t, lgs, 1)
 			assert.Equal(t, th.EmitterAddress1, lgs[0].Address)
 			assert.Equal(t, latest.BlockHash, lgs[0].BlockHash)
 			assert.Equal(t, latest.BlockTimestamp, lgs[0].BlockTimestamp)
@@ -901,7 +902,7 @@ func TestLogPoller_PollAndSaveLogs(t *testing.T) {
 			assert.Equal(t, int64(3), latest.BlockNumber)
 			lgs, err = th.ORM.SelectLogsByBlockRange(testutils.Context(t), 1, 3)
 			require.NoError(t, err)
-			require.Equal(t, 1, len(lgs))
+			require.Len(t, lgs, 1)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000002`), lgs[0].Data)
 			th.assertHaveCanonical(t, 1, 3)
 
@@ -963,7 +964,7 @@ func TestLogPoller_PollAndSaveLogs(t *testing.T) {
 			assert.Equal(t, int64(7), newStart)
 			lgs, err = th.ORM.SelectLogsByBlockRange(testutils.Context(t), 4, 6)
 			require.NoError(t, err)
-			require.Equal(t, 3, len(lgs))
+			require.Len(t, lgs, 3)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000004`), lgs[0].Data)
 			assert.Equal(t, th.EmitterAddress1, lgs[0].Address)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000005`), lgs[1].Data)
@@ -991,7 +992,7 @@ func TestLogPoller_PollAndSaveLogs(t *testing.T) {
 			assert.Equal(t, int64(11), newStart)
 			lgs, err = th.ORM.SelectLogsByBlockRange(testutils.Context(t), 7, 9)
 			require.NoError(t, err)
-			require.Equal(t, 3, len(lgs))
+			require.Len(t, lgs, 3)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000007`), lgs[0].Data)
 			assert.Equal(t, int64(7), lgs[0].BlockNumber)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000008`), lgs[1].Data)
@@ -1178,7 +1179,7 @@ func TestLogPoller_PollAndSaveLogsDeepReorg(t *testing.T) {
 			// Check that L1_1 has a proper data payload
 			lgs, err := th.ORM.SelectLogsByBlockRange(testutils.Context(t), 2, 2)
 			require.NoError(t, err)
-			require.NotZero(t, len(lgs))
+			require.NotEmpty(t, lgs)
 			assert.Equal(t, hexutil.MustDecode(`0x0000000000000000000000000000000000000000000000000000000000000001`), lgs[0].Data)
 
 			// Single block reorg and log poller not working for a while, mine blocks and progress with finalization
@@ -1285,14 +1286,14 @@ func TestLogPoller_LoadFilters(t *testing.T) {
 
 	t.Run("GetFilters", func(t *testing.T) {
 		filters := th.LogPoller.GetFilters()
-		assert.Equal(t, 3, len(filters))
-		assert.Equal(t, filters["first Filter"].Name, "first Filter")
+		assert.Len(t, filters, 3)
+		assert.Equal(t, "first Filter", filters["first Filter"].Name)
 		assert.Equal(t, filters["first Filter"].EventSigs, filter1.EventSigs)
 		assert.Equal(t, filters["first Filter"].Addresses, filter1.Addresses)
-		assert.Equal(t, filters["second Filter"].Name, "second Filter")
+		assert.Equal(t, "second Filter", filters["second Filter"].Name)
 		assert.Equal(t, filters["second Filter"].EventSigs, filter2.EventSigs)
 		assert.Equal(t, filters["second Filter"].Addresses, filter2.Addresses)
-		assert.Equal(t, filters["third Filter"].Name, "third Filter")
+		assert.Equal(t, "third Filter", filters["third Filter"].Name)
 		assert.Equal(t, filters["third Filter"].EventSigs, filter3.EventSigs)
 		assert.Equal(t, filters["third Filter"].Addresses, filter3.Addresses)
 	})
@@ -1329,13 +1330,13 @@ func TestLogPoller_GetBlocks_Range(t *testing.T) {
 	blockNums := []uint64{}
 	blocks, err := th.LogPoller.GetBlocksRange(testutils.Context(t), blockNums)
 	require.NoError(t, err)
-	assert.Equal(t, 0, len(blocks))
+	assert.Empty(t, blocks)
 
 	// LP retrieves block 1
 	blockNums = []uint64{1}
 	blocks, err = th.LogPoller.GetBlocksRange(testutils.Context(t), blockNums)
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(blocks))
+	assert.Len(t, blocks, 1)
 	assert.Equal(t, 1, int(blocks[0].BlockNumber))
 	assert.Equal(t, 1, int(blocks[0].FinalizedBlockNumber))
 
@@ -1354,7 +1355,7 @@ func TestLogPoller_GetBlocks_Range(t *testing.T) {
 	// getBlocksRange is able to retrieve block 2 by calling RPC
 	rpcBlocks, err := th.LogPoller.GetBlocksRange(testutils.Context(t), blockNums)
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(rpcBlocks))
+	assert.Len(t, rpcBlocks, 1)
 	assert.Equal(t, 2, int(rpcBlocks[0].BlockNumber))
 	assert.Equal(t, 2, int(rpcBlocks[0].FinalizedBlockNumber))
 
@@ -1368,7 +1369,7 @@ func TestLogPoller_GetBlocks_Range(t *testing.T) {
 	blockNums2 := []uint64{1, 3}
 	rpcBlocks2, err := th.LogPoller.GetBlocksRange(testutils.Context(t), blockNums2)
 	require.NoError(t, err)
-	assert.Equal(t, 2, len(rpcBlocks2))
+	assert.Len(t, rpcBlocks2, 2)
 	assert.Equal(t, 1, int(rpcBlocks2[0].BlockNumber))
 	assert.Equal(t, 3, int(rpcBlocks2[1].BlockNumber))
 	assert.Equal(t, 3, int(rpcBlocks2[1].FinalizedBlockNumber))
@@ -1382,7 +1383,7 @@ func TestLogPoller_GetBlocks_Range(t *testing.T) {
 	// getBlocksRange should still be able to return block 2 by fetching from DB
 	lpBlocks, err := th.LogPoller.GetBlocksRange(testutils.Context(t), blockNums)
 	require.NoError(t, err)
-	assert.Equal(t, 1, len(lpBlocks))
+	assert.Len(t, lpBlocks, 1)
 	assert.Equal(t, rpcBlocks[0].BlockNumber, lpBlocks[0].BlockNumber)
 	assert.Equal(t, rpcBlocks[0].BlockHash, lpBlocks[0].BlockHash)
 	assert.Equal(t, rpcBlocks[0].FinalizedBlockNumber, lpBlocks[0].FinalizedBlockNumber)
@@ -1649,7 +1650,7 @@ func TestTooManyLogResults(t *testing.T) {
 	})
 
 	t.Run("Unrelated error are retried without adjusting size", func(t *testing.T) {
-		unrelatedError := fmt.Errorf("Unrelated to the size of the request")
+		unrelatedError := errors.New("Unrelated to the size of the request")
 		head.Number = 500
 		finalized.Number = head.Number - lpOpts.FinalityDepth
 
@@ -1672,9 +1673,9 @@ func TestTooManyLogResults(t *testing.T) {
 		crit := obs.FilterLevelExact(zapcore.DPanicLevel).All()
 		errors := obs.FilterLevelExact(zapcore.ErrorLevel).All()
 		warns := obs.FilterLevelExact(zapcore.WarnLevel).All()
-		assert.Len(t, crit, 0)
+		assert.Empty(t, crit)
 		require.Len(t, errors, 1)
-		assert.Equal(t, errors[0].Message, "Unable to query for logs")
+		assert.Equal(t, "Unable to query for logs", errors[0].Message)
 		require.Len(t, warns, 1)
 		assert.Contains(t, warns[0].Message, "retrying later")
 	})
@@ -1735,7 +1736,7 @@ func Test_PollAndQueryFinalizedBlocks(t *testing.T) {
 		evmtypes.Finalized,
 	)
 	require.NoError(t, err)
-	require.Len(t, finalizedLogs, firstBatchLen, fmt.Sprintf("len(finalizedLogs) = %d, should have been %d", len(finalizedLogs), firstBatchLen))
+	require.Len(t, finalizedLogs, firstBatchLen, "len(finalizedLogs) = %d, should have been %d", len(finalizedLogs), firstBatchLen)
 
 	numberOfConfirmations := 1
 	logsByConfs, err := th.LogPoller.LogsDataWordGreaterThan(
@@ -2002,7 +2003,7 @@ func TestFindLCA(t *testing.T) {
 		require.ErrorContains(t, err, "aborted, FindLCA request cancelled")
 	})
 	t.Run("Fails, if RPC returns an error", func(t *testing.T) {
-		expectedError := fmt.Errorf("failed to call RPC")
+		expectedError := errors.New("failed to call RPC")
 		ec.On("HeadByHash", mock.Anything, latestBlockHash).Return(nil, expectedError).Once()
 		_, err := lp.FindLCA(ctx)
 		require.ErrorContains(t, err, expectedError.Error())
@@ -2039,7 +2040,7 @@ func TestFindLCA(t *testing.T) {
 			Name:                "None of the blocks exists on chain - returns an erro",
 			Blocks:              []block{{BN: 1, Exists: false}, {BN: 2, Exists: false}, {BN: 3, Exists: false}, {BN: 4, Exists: false}},
 			ExpectedBlockNumber: 0,
-			ExpectedError:       fmt.Errorf("failed to find LCA, this means that whole database LogPoller state was reorged out of chain or RPC/Core node is misconfigured"),
+			ExpectedError:       errors.New("failed to find LCA, this means that whole database LogPoller state was reorged out of chain or RPC/Core node is misconfigured"),
 		},
 		{
 			Name:                "Only latest block does not exist",

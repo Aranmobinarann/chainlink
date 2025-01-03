@@ -1,8 +1,6 @@
 package client
 
 import (
-	"fmt"
-
 	"github.com/smartcontractkit/chainlink/v2/common/types"
 )
 
@@ -38,6 +36,6 @@ func newNodeSelector[
 	case NodeSelectionModePriorityLevel:
 		return NewPriorityLevelNodeSelector[CHAIN_ID, RPC](nodes)
 	default:
-		panic(fmt.Sprintf("unsupported NodeSelectionMode: %s", selectionMode))
+		panic("unsupported NodeSelectionMode: " + selectionMode)
 	}
 }

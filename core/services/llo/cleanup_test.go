@@ -87,10 +87,10 @@ func Test_Cleanup(t *testing.T) {
 	t.Run("removes transmissions", func(t *testing.T) {
 		trs, err := torm1.Get(ctx, srvURL1)
 		require.NoError(t, err)
-		assert.Len(t, trs, 0)
+		assert.Empty(t, trs)
 		trs, err = torm1.Get(ctx, srvURL2)
 		require.NoError(t, err)
-		assert.Len(t, trs, 0)
+		assert.Empty(t, trs)
 
 		trs, err = torm2.Get(ctx, srvURL1)
 		require.NoError(t, err)

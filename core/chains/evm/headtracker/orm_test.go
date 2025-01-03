@@ -59,7 +59,7 @@ func TestORM_TrimOldHeads(t *testing.T) {
 	require.NoError(t, err)
 
 	// uncle block was loaded too
-	require.Equal(t, 6, len(heads))
+	require.Len(t, heads, 6)
 	for i := 0; i < 5; i++ {
 		require.LessOrEqual(t, int64(5), heads[i].Number)
 	}
@@ -107,6 +107,6 @@ func TestORM_LatestHeads_NoRows(t *testing.T) {
 
 	heads, err := orm.LatestHeads(tests.Context(t), 100)
 
-	require.Zero(t, len(heads))
+	require.Empty(t, heads)
 	require.NoError(t, err)
 }

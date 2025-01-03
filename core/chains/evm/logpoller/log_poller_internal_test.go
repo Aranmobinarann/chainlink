@@ -80,7 +80,7 @@ func TestLogPoller_RegisterFilter(t *testing.T) {
 
 	// We expect a zero Filter if nothing registered yet.
 	f := lp.Filter(nil, nil, nil)
-	require.Equal(t, 1, len(f.Addresses))
+	require.Len(t, f.Addresses, 1)
 	assert.Equal(t, common.HexToAddress("0x0000000000000000000000000000000000000000"), f.Addresses[0])
 
 	err := lp.RegisterFilter(ctx, Filter{Name: "Emitter Log 1", EventSigs: []common.Hash{EmitterABI.Events["Log1"].ID}, Addresses: []common.Address{a1}})
@@ -114,7 +114,7 @@ func TestLogPoller_RegisterFilter(t *testing.T) {
 	// Removing non-existence Filter should log error but return nil
 	err = lp.UnregisterFilter(ctx, "Filter doesn't exist")
 	require.NoError(t, err)
-	require.Equal(t, observedLogs.Len(), 1)
+	require.Equal(t, 1, observedLogs.Len())
 	require.Contains(t, observedLogs.TakeAll()[0].Entry.Message, "not found")
 
 	// Check that all filters are still there
@@ -137,16 +137,16 @@ func TestLogPoller_RegisterFilter(t *testing.T) {
 	require.NoError(t, err)
 	err = lp.UnregisterFilter(ctx, "Emitter Log 1")
 	require.NoError(t, err)
-	assert.Len(t, lp.filters, 0)
+	assert.Empty(t, lp.filters)
 	filters, err := lp.orm.LoadFilters(ctx)
 	require.NoError(t, err)
-	assert.Len(t, filters, 0)
+	assert.Empty(t, filters)
 
 	// Make sure cache was invalidated
 	assert.Len(t, lp.Filter(nil, nil, nil).Addresses, 1)
 	assert.Equal(t, lp.Filter(nil, nil, nil).Addresses[0], common.HexToAddress("0x0000000000000000000000000000000000000000"))
 	assert.Len(t, lp.Filter(nil, nil, nil).Topics, 1)
-	assert.Len(t, lp.Filter(nil, nil, nil).Topics[0], 0)
+	assert.Empty(t, lp.Filter(nil, nil, nil).Topics[0])
 }
 
 func TestLogPoller_ConvertLogs(t *testing.T) {
@@ -561,7 +561,7 @@ func Test_latestBlockAndFinalityDepth(t *testing.T) {
 	t.Run("headTracker returns an error", func(t *testing.T) {
 		headTracker := htMocks.NewHeadTracker[*evmtypes.Head, common.Hash](t)
 		const expectedError = "finalized block is not available yet"
-		headTracker.On("LatestAndFinalizedBlock", mock.Anything).Return(&evmtypes.Head{}, &evmtypes.Head{}, fmt.Errorf(expectedError))
+		headTracker.On("LatestAndFinalizedBlock", mock.Anything).Return(&evmtypes.Head{}, &evmtypes.Head{}, errors.New(expectedError))
 
 		lp := NewLogPoller(nil, nil, lggr, headTracker, lpOpts)
 		_, _, err := lp.latestBlocks(tests.Context(t))

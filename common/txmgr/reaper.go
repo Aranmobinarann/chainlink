@@ -104,7 +104,7 @@ func (r *Reaper[CHAIN_ID]) ReapTxes(headNum int64) error {
 	mark := time.Now()
 	timeThreshold := mark.Add(-threshold)
 
-	r.log.Debugw(fmt.Sprintf("reaping old txes created before %s", timeThreshold.Format(time.RFC3339)), "ageThreshold", threshold, "timeThreshold", timeThreshold)
+	r.log.Debugw("reaping old txes created before "+timeThreshold.Format(time.RFC3339), "ageThreshold", threshold, "timeThreshold", timeThreshold)
 
 	if err := r.store.ReapTxHistory(ctx, timeThreshold, r.chainID); err != nil {
 		return err

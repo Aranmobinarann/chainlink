@@ -147,8 +147,8 @@ func TestTxm_CreateTransaction(t *testing.T) {
 			Strategy:       strategy,
 		})
 		assert.NoError(t, err)
-		assert.Greater(t, etx.ID, int64(0))
-		assert.Equal(t, etx.State, txmgrcommon.TxUnstarted)
+		assert.Positive(t, etx.ID)
+		assert.Equal(t, txmgrcommon.TxUnstarted, etx.State)
 		assert.Equal(t, gasLimit, etx.FeeLimit)
 		assert.Equal(t, fromAddress, etx.FromAddress)
 		assert.Equal(t, toAddress, etx.ToAddress)
@@ -161,7 +161,7 @@ func TestTxm_CreateTransaction(t *testing.T) {
 		var dbEtx txmgr.DbEthTx
 		require.NoError(t, db.Get(&dbEtx, `SELECT * FROM evm.txes ORDER BY id ASC LIMIT 1`))
 
-		assert.Equal(t, etx.State, txmgrcommon.TxUnstarted)
+		assert.Equal(t, txmgrcommon.TxUnstarted, etx.State)
 		assert.Equal(t, gasLimit, etx.FeeLimit)
 		assert.Equal(t, fromAddress, etx.FromAddress)
 		assert.Equal(t, toAddress, etx.ToAddress)
@@ -222,7 +222,7 @@ func TestTxm_CreateTransaction(t *testing.T) {
 			Strategy:       txmgrcommon.NewSendEveryStrategy(),
 		})
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), fmt.Sprintf("no eth key exists with address %s", rndAddr.String()))
+		assert.Contains(t, err.Error(), "no eth key exists with address "+rndAddr.String())
 
 		_, otherAddress := cltest.MustInsertRandomKey(t, kst.Eth(), *ubig.NewI(1337))
 
@@ -642,7 +642,7 @@ func TestTxm_GetTransactionStatus(t *testing.T) {
 	t.Run("returns error if transaction not found", func(t *testing.T) {
 		idempotencyKey := uuid.New().String()
 		state, err := txm.GetTransactionStatus(ctx, idempotencyKey)
-		require.Error(t, err, fmt.Sprintf("failed to find transaction with IdempotencyKey: %s", idempotencyKey))
+		require.Error(t, err, "failed to find transaction with IdempotencyKey: %s", idempotencyKey)
 		require.Equal(t, commontypes.Unknown, state)
 	})
 

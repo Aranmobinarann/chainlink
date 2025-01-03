@@ -23,7 +23,7 @@ func Test_SendEveryStrategy(t *testing.T) {
 
 	ids, err := s.PruneQueue(tests.Context(t), nil)
 	assert.NoError(t, err)
-	assert.Len(t, ids, 0)
+	assert.Empty(t, ids)
 }
 
 func Test_DropOldestStrategy_Subject(t *testing.T) {

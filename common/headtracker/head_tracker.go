@@ -150,7 +150,7 @@ func (ht *headTracker[HTH, S, ID, BLOCK_HASH]) handleInitialHead(ctx context.Con
 	}
 
 	if !latestFinalized.IsValid() {
-		return fmt.Errorf("latest finalized block is not valid")
+		return errors.New("latest finalized block is not valid")
 	}
 
 	latestChain, err := ht.headSaver.Load(ctx, latestFinalized.BlockNumber())
@@ -231,7 +231,7 @@ func (ht *headTracker[HTH, S, ID, BLOCK_HASH]) handleNewHead(ctx context.Context
 
 		headWithChain := ht.headSaver.Chain(head.BlockHash())
 		if !headWithChain.IsValid() {
-			return fmt.Errorf("HeadTracker#handleNewHighestHead headWithChain was unexpectedly nil")
+			return errors.New("HeadTracker#handleNewHighestHead headWithChain was unexpectedly nil")
 		}
 		ht.backfillMB.Deliver(headWithChain)
 		ht.broadcastMB.Deliver(headWithChain)
@@ -327,7 +327,7 @@ func (ht *headTracker[HTH, S, ID, BLOCK_HASH]) LatestAndFinalizedBlock(ctx conte
 	}
 
 	if !latest.IsValid() {
-		err = fmt.Errorf("expected latest block to be valid")
+		err = errors.New("expected latest block to be valid")
 		return
 	}
 
@@ -337,7 +337,7 @@ func (ht *headTracker[HTH, S, ID, BLOCK_HASH]) LatestAndFinalizedBlock(ctx conte
 		return
 	}
 	if !finalized.IsValid() {
-		err = fmt.Errorf("expected finalized block to be valid")
+		err = errors.New("expected finalized block to be valid")
 		return
 	}
 
@@ -373,7 +373,7 @@ func (ht *headTracker[HTH, S, ID, BLOCK_HASH]) calculateLatestFinalized(ctx cont
 		}
 
 		if !latestFinalized.IsValid() {
-			return latestFinalized, fmt.Errorf("failed to get valid latest finalized block")
+			return latestFinalized, errors.New("failed to get valid latest finalized block")
 		}
 
 		if ht.config.FinalizedBlockOffset() == 0 {

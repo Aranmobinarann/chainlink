@@ -52,7 +52,7 @@ func Test_Registry(t *testing.T) {
 		sr := newRegistry(lggr, runner)
 
 		t.Run("registers new stream", func(t *testing.T) {
-			assert.Len(t, sr.streams, 0)
+			assert.Empty(t, sr.streams)
 			err := sr.Register(1, pipeline.Spec{ID: 32, DotDagSource: "source"}, nil)
 			require.NoError(t, err)
 			assert.Len(t, sr.streams, 1)

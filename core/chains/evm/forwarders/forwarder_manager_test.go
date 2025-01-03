@@ -85,7 +85,7 @@ func TestFwdMgr_MaybeForwardTransaction(t *testing.T) {
 	require.NoError(t, err)
 	lst, err := fwdMgr.ORM.FindForwardersByChain(ctx, ubig.Big(*testutils.FixtureChainID))
 	require.NoError(t, err)
-	require.Equal(t, len(lst), 1)
+	require.Len(t, lst, 1)
 	require.Equal(t, lst[0].Address, forwarderAddr)
 
 	require.NoError(t, fwdMgr.Start(testutils.Context(t)))
@@ -147,7 +147,7 @@ func TestFwdMgr_AccountUnauthorizedToForward_SkipsForwarding(t *testing.T) {
 	require.NoError(t, err)
 	lst, err := fwdMgr.ORM.FindForwardersByChain(ctx, ubig.Big(*testutils.FixtureChainID))
 	require.NoError(t, err)
-	require.Equal(t, len(lst), 1)
+	require.Len(t, lst, 1)
 	require.Equal(t, lst[0].Address, forwarderAddr)
 
 	err = fwdMgr.Start(testutils.Context(t))
@@ -213,7 +213,7 @@ func TestFwdMgr_InvalidForwarderForOCR2FeedsStates(t *testing.T) {
 	require.NoError(t, err)
 	lst, err := fwdMgr.ORM.FindForwardersByChain(ctx, ubig.Big(*testutils.FixtureChainID))
 	require.NoError(t, err)
-	require.Equal(t, len(lst), 1)
+	require.Len(t, lst, 1)
 	require.Equal(t, lst[0].Address, forwarderAddr)
 
 	fwdMgr = forwarders.NewFwdMgr(db, evmClient, lp, lggr, evmcfg.EVM())

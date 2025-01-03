@@ -7,6 +7,8 @@ import (
 	"math/big"
 	"time"
 
+	"github.com/pkg/errors"
+
 	"github.com/smartcontractkit/chainlink-common/pkg/types"
 
 	"github.com/Masterminds/semver/v3"
@@ -50,7 +52,7 @@ var defaultNewReportingPluginRetryConfig = ccipdata.RetryConfig{InitialDelay: ti
 
 func NewExecServices(ctx context.Context, lggr logger.Logger, jb job.Job, srcProvider types.CCIPExecProvider, dstProvider types.CCIPExecProvider, srcChainID int64, dstChainID int64, new bool, argsNoPlugin libocr2.OCR2OracleArgs, logError func(string)) ([]job.ServiceCtx, error) {
 	if jb.OCR2OracleSpec == nil {
-		return nil, fmt.Errorf("spec is nil")
+		return nil, errors.New("spec is nil")
 	}
 	spec := jb.OCR2OracleSpec
 	var pluginConfig ccipconfig.ExecPluginJobSpecConfig

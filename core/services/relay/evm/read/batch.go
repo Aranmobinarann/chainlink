@@ -55,7 +55,7 @@ type Call struct {
 func (c BatchCall) String() string {
 	callString := ""
 	for _, call := range c {
-		callString += fmt.Sprintf("%s\n", call.String())
+		callString += call.String() + "\n"
 	}
 	return callString
 }

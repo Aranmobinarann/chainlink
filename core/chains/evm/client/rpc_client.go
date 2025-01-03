@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -277,14 +278,20 @@ func (r *RPCClient) cancelInflightRequests() {
 }
 
 func (r *RPCClient) String() string {
-	s := fmt.Sprintf("(%s)%s", r.tier.String(), r.name)
+	var s strings.Builder
+	s.WriteByte('(')
+	s.WriteString(r.tier.String())
+	s.WriteByte(')')
+	s.WriteString(r.name)
 	if r.ws != nil {
-		s = s + fmt.Sprintf(":%s", r.ws.uri.Redacted())
+		s.WriteByte(':')
+		s.WriteString(r.ws.uri.Redacted())
 	}
 	if r.http != nil {
-		s = s + fmt.Sprintf(":%s", r.http.uri.Redacted())
+		s.WriteByte(':')
+		s.WriteString(r.http.uri.Redacted())
 	}
-	return s
+	return s.String()
 }
 
 func (r *RPCClient) logResult(
@@ -335,7 +342,7 @@ func (r *RPCClient) registerSub(sub ethereum.Subscription, stopInFLightCh chan s
 	select {
 	case <-stopInFLightCh:
 		sub.Unsubscribe()
-		return fmt.Errorf("failed to register subscription - all in-flight requests were canceled")
+		return errors.New("failed to register subscription - all in-flight requests were canceled")
 	default:
 	}
 	// TODO: BCI-3358 - delete sub when caller unsubscribes.
@@ -688,7 +695,7 @@ func (r *RPCClient) astarLatestFinalizedBlock(ctx context.Context, result interf
 	}
 
 	if astarHead.Number == nil {
-		return r.wrapRPCClientError(fmt.Errorf("expected non empty head number of finalized block"))
+		return r.wrapRPCClientError(errors.New("expected non empty head number of finalized block"))
 	}
 
 	err = r.ethGetBlockByNumber(ctx, astarHead.Number.String(), result)

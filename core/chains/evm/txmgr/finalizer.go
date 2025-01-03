@@ -219,7 +219,7 @@ func (f *evmFinalizer) ProcessHead(ctx context.Context, head *evmtypes.Head) err
 func (f *evmFinalizer) processFinalizedHead(ctx context.Context, latestFinalizedHead *evmtypes.Head) error {
 	// Cannot determine finality without a finalized head for comparison
 	if latestFinalizedHead == nil || !latestFinalizedHead.IsValid() {
-		return fmt.Errorf("invalid latestFinalizedHead")
+		return errors.New("invalid latestFinalizedHead")
 	}
 	// Only continue processing if the latestFinalizedHead has not already been processed
 	// Helps avoid unnecessary processing on every head if blocks are finalized in batches

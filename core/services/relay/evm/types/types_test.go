@@ -148,7 +148,7 @@ func Test_ChainReaderConfig(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			var config ChainReaderConfig
 			config.Contracts = make(map[string]ChainContractReader)
-			require.Nil(t, json.Unmarshal([]byte(tt.jsonInput), &config))
+			require.NoError(t, json.Unmarshal([]byte(tt.jsonInput), &config))
 			require.Equal(t, tt.expected, config)
 		})
 	}
