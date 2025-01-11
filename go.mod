@@ -85,7 +85,7 @@ require (
 	github.com/smartcontractkit/chainlink-data-streams v0.1.1-0.20250113165937-53c02f2513d4
 	github.com/smartcontractkit/chainlink-feeds v0.1.1
 	github.com/smartcontractkit/chainlink-framework/multinode v0.0.0-20241220173418-09e17ddbeb20
-	github.com/smartcontractkit/chainlink-protos/orchestrator v0.4.0
+	github.com/smartcontractkit/chainlink-protos/orchestrator v0.4.1-0.20250114033616-7d33104d045a
 	github.com/smartcontractkit/chainlink-solana v1.1.1-0.20250110142550-e2a9566d39f3
 	github.com/smartcontractkit/chainlink-starknet/relayer v0.1.1-0.20241202202529-2033490e77b8
 	github.com/smartcontractkit/libocr v0.0.0-20241223215956-e5b78d8e3919
