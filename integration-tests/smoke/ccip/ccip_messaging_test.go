@@ -84,12 +84,13 @@ func Test_CCIPMessaging(t *testing.T) {
 	)
 
 	t.Run("data message to eoa", func(t *testing.T) {
+		receiver := common.HexToAddress("0xdead")
 		out = runMessagingTestCase(messagingTestCase{
 			testCaseSetup: setup,
 			replayed:      replayed,
 			nonce:         nonce,
 		},
-			common.HexToAddress("0xdead"),
+			receiver[:],
 			[]byte("hello eoa"),
 			nil,                                 // default extraArgs
 			testhelpers.EXECUTION_STATE_SUCCESS, // success because offRamp won't call an EOA
@@ -97,13 +98,14 @@ func Test_CCIPMessaging(t *testing.T) {
 	})
 
 	t.Run("message to contract not implementing CCIPReceiver", func(t *testing.T) {
+		receiver := state.Chains[destChain].FeeQuoter.Address()
 		out = runMessagingTestCase(
 			messagingTestCase{
 				testCaseSetup: setup,
 				replayed:      out.replayed,
 				nonce:         out.nonce,
 			},
-			state.Chains[destChain].FeeQuoter.Address(),
+			receiver[:],
 			[]byte("hello FeeQuoter"),
 			nil,                                 // default extraArgs
 			testhelpers.EXECUTION_STATE_SUCCESS, // success because offRamp won't call a contract not implementing CCIPReceiver
@@ -113,13 +115,14 @@ func Test_CCIPMessaging(t *testing.T) {
 	t.Run("message to contract implementing CCIPReceiver", func(t *testing.T) {
 		latestHead, err := e.Env.Chains[destChain].Client.HeaderByNumber(ctx, nil)
 		require.NoError(t, err)
+		receiver := state.Chains[destChain].Receiver.Address()
 		out = runMessagingTestCase(
 			messagingTestCase{
 				testCaseSetup: setup,
 				replayed:      out.replayed,
 				nonce:         out.nonce,
 			},
-			state.Chains[destChain].Receiver.Address(),
+			receiver[:],
 			[]byte("hello CCIPReceiver"),
 			nil, // default extraArgs
 			testhelpers.EXECUTION_STATE_SUCCESS,
@@ -138,13 +141,14 @@ func Test_CCIPMessaging(t *testing.T) {
 	t.Run("message to contract implementing CCIPReceiver with low exec gas", func(t *testing.T) {
 		latestHead, err := e.Env.Chains[destChain].Client.HeaderByNumber(ctx, nil)
 		require.NoError(t, err)
+		receiver := state.Chains[destChain].Receiver.Address()
 		out = runMessagingTestCase(
 			messagingTestCase{
 				testCaseSetup: setup,
 				replayed:      out.replayed,
 				nonce:         out.nonce,
 			},
-			state.Chains[destChain].Receiver.Address(),
+			receiver[:],
 			[]byte("hello CCIPReceiver with low exec gas"),
 			testhelpers.MakeEVMExtraArgsV2(1, false), // 1 gas is too low.
 			testhelpers.EXECUTION_STATE_FAILURE,      // state would be failed onchain due to low gas
@@ -318,7 +322,7 @@ func getLatestNonce(tc messagingTestCase) uint64 {
 
 func runMessagingTestCase(
 	tc messagingTestCase,
-	receiver common.Address,
+	receiver []byte,
 	msgData []byte,
 	extraArgs []byte,
 	expectedExecutionState int,
@@ -327,10 +331,11 @@ func runMessagingTestCase(
 	// check latest nonce
 	latestNonce := getLatestNonce(tc)
 	require.Equal(tc.t, tc.nonce, latestNonce)
+	require.LessOrEqual(tc.t, len(receiver), 32)
 
 	startBlocks := make(map[uint64]*uint64)
 	msgSentEvent := testhelpers.TestSendRequest(tc.t, tc.deployedEnv.Env, tc.onchainState, tc.sourceChain, tc.destChain, false, router.ClientEVM2AnyMessage{
-		Receiver:     common.LeftPadBytes(receiver.Bytes(), 32),
+		Receiver:     common.LeftPadBytes(receiver, 32),
 		Data:         msgData,
 		TokenAmounts: nil,
 		FeeToken:     common.HexToAddress("0x0"),
