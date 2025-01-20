@@ -2,7 +2,6 @@ package client
 
 import (
 	"context"
-	"errors"
 	"math/big"
 	"sync"
 	"time"
@@ -101,7 +100,7 @@ type chainClient struct {
 		*big.Int,
 		*RPCClient,
 	]
-	txSender     *multinode.TransactionSender[*types.Transaction, *SendTxResult, *big.Int, *RPCClient]
+	txSender     *multinode.TransactionSender[*types.Transaction, *big.Int, *RPCClient]
 	logger       logger.SugaredLogger
 	chainType    chaintype.ChainType
 	clientErrors evmconfig.ClientErrors
@@ -130,12 +129,12 @@ func NewChainClient(
 		deathDeclarationDelay,
 	)
 
-	txSender := multinode.NewTransactionSender[*types.Transaction, *SendTxResult, *big.Int, *RPCClient](
+	txSender := multinode.NewTransactionSender[*types.Transaction, *big.Int, *RPCClient](
 		lggr,
 		chainID,
 		chainFamily,
 		multiNode,
-		NewSendTxResult,
+		func(err error) multinode.SendTxReturnCode { return 0 },
 		0, // use the default value provided by the implementation
 	)
 
@@ -373,20 +372,16 @@ func (c *chainClient) PendingNonceAt(ctx context.Context, account common.Address
 }
 
 func (c *chainClient) SendTransaction(ctx context.Context, tx *types.Transaction) error {
-	var result *SendTxResult
 	if c.chainType == chaintype.ChainHedera {
 		activeRPC, err := c.multiNode.SelectRPC()
 		if err != nil {
 			return err
 		}
-		result = activeRPC.SendTransaction(ctx, tx)
-	} else {
-		result = c.txSender.SendTransaction(ctx, tx)
+		_, err = activeRPC.SendTransaction(ctx, tx)
+		return err
 	}
-	if result == nil {
-		return errors.New("SendTransaction failed: result is nil")
-	}
-	return result.Error()
+	_, err := c.txSender.SendTransaction(ctx, tx)
+	return err
 }
 
 func (c *chainClient) SendTransactionReturnCode(ctx context.Context, tx *types.Transaction, fromAddress common.Address) (multinode.SendTxReturnCode, error) {
