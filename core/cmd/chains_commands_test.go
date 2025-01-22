@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
 
 	client2 "github.com/smartcontractkit/chainlink/v2/core/chains/evm/client"
@@ -24,11 +23,11 @@ func TestShell_IndexCosmosChains(t *testing.T) {
 	t.Parallel()
 
 	chainID := cosmostest.RandomChainID()
-	chain := coscfg.TOMLConfig{
-		ChainID: ptr(chainID),
-		Enabled: ptr(true),
+	chain := chainlink.RawConfig{
+		"ChainID": ptr(chainID),
+		"Enabled": ptr(true),
 	}
-	app := cosmosStartNewApplication(t, &chain)
+	app := cosmosStartNewApplication(t, chain)
 	client, r := app.NewShellAndRenderer()
 
 	require.NoError(t, cmd.NewChainClient(client, "cosmos").IndexChains(cltest.EmptyCLIContext()))

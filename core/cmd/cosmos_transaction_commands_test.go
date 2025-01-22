@@ -4,7 +4,6 @@ package cmd_test
 
 import (
 	"flag"
-	"os"
 	"testing"
 	"time"
 
@@ -18,8 +17,8 @@ import (
 	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	cosmosdb "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/db"
 	"github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/denom"
-	"github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/params"
 	"github.com/smartcontractkit/chainlink/v2/core/logger"
+	"github.com/smartcontractkit/chainlink/v2/core/services/chainlink"
 
 	"github.com/smartcontractkit/chainlink/v2/core/cmd"
 	"github.com/smartcontractkit/chainlink/v2/core/internal/testutils"
@@ -28,17 +27,6 @@ import (
 )
 
 const nativeToken = "cosm"
-
-func TestMain(m *testing.M) {
-
-	params.InitCosmosSdk(
-		/* bech32Prefix= */ "wasm",
-		/* token= */ nativeToken,
-	)
-
-	code := m.Run()
-	os.Exit(code)
-}
 
 func TestShell_SendCosmosCoins(t *testing.T) {
 	t.Parallel()
@@ -49,14 +37,16 @@ func TestShell_SendCosmosCoins(t *testing.T) {
 	cosmosChain.SetDefaults()
 	accounts, _, url := cosmosclient.SetupLocalCosmosNode(t, chainID, *cosmosChain.GasToken)
 	require.Greater(t, len(accounts), 1)
-	nodes := coscfg.Nodes{
-		&coscfg.Node{
-			Name:          ptr("random"),
-			TendermintURL: config.MustParseURL(url),
+	nodes := []any{
+		map[string]any{
+			"Name":          ptr("random"),
+			"TendermintURL": config.MustParseURL(url),
 		},
 	}
-	chainConfig := coscfg.TOMLConfig{ChainID: &chainID, Enabled: ptr(true), Chain: cosmosChain, Nodes: nodes}
-	app := cosmosStartNewApplication(t, &chainConfig)
+	chainConfig := chainlink.RawConfig{
+		"ChainID": &chainID, "Enabled": ptr(true), "Chain": cosmosChain, "Nodes": nodes,
+	}
+	app := cosmosStartNewApplication(t, chainConfig)
 
 	from := accounts[0]
 	to := accounts[1]
@@ -116,6 +106,7 @@ func TestShell_SendCosmosCoins(t *testing.T) {
 			assert.Equal(t, string(cosmosdb.Unstarted), renderedMsg.State)
 			assert.Nil(t, renderedMsg.TxHash)
 
+			//TODO how to shed helper call?
 			// Check balance
 			sent, err := denom.ConvertDecCoinToDenom(sdk.NewDecCoinFromDec(nativeToken, sdk.MustNewDecFromStr(tt.amount)), *cosmosChain.GasToken)
 			require.NoError(t, err)

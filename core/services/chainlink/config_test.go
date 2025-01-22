@@ -20,12 +20,9 @@ import (
 	commonassets "github.com/smartcontractkit/chainlink-common/pkg/assets"
 	commoncfg "github.com/smartcontractkit/chainlink-common/pkg/config"
 	"github.com/smartcontractkit/chainlink-common/pkg/utils/hex"
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	"github.com/smartcontractkit/chainlink-framework/multinode"
 	mnCfg "github.com/smartcontractkit/chainlink-framework/multinode/config"
 	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
-	stkcfg "github.com/smartcontractkit/chainlink-starknet/relayer/pkg/chainlink/config"
-
 	"github.com/smartcontractkit/chainlink/v2/core/chains/evm/assets"
 
 	"github.com/smartcontractkit/chainlink/v2/core/chains/evm/config/chaintype"
@@ -147,24 +144,6 @@ var (
 					},
 				}},
 		},
-		Cosmos: []*coscfg.TOMLConfig{
-			{
-				ChainID: ptr("Ibiza-808"),
-				Chain: coscfg.Chain{
-					MaxMsgsPerBatch: ptr[int64](13),
-				},
-				Nodes: []*coscfg.Node{
-					{Name: ptr("primary"), TendermintURL: commoncfg.MustParseURL("http://columbus.cosmos.com")},
-				}},
-			{
-				ChainID: ptr("Malaga-420"),
-				Chain: coscfg.Chain{
-					BlocksUntilTxTimeout: ptr[int64](20),
-				},
-				Nodes: []*coscfg.Node{
-					{Name: ptr("secondary"), TendermintURL: commoncfg.MustParseURL("http://bombay.cosmos.com")},
-				}},
-		},
 		Solana: []*solcfg.TOMLConfig{
 			{
 				ChainID: ptr("mainnet"),
@@ -222,18 +201,6 @@ var (
 				},
 				Nodes: []*solcfg.Node{
 					{Name: ptr("secondary"), URL: commoncfg.MustParseURL("http://testnet.solana.com")},
-				},
-			},
-		},
-		Starknet: []*stkcfg.TOMLConfig{
-			{
-				ChainID: ptr("foobar"),
-				Chain: stkcfg.Chain{
-					ConfirmationPoll: commoncfg.MustNewDuration(time.Hour),
-				},
-				FeederURL: commoncfg.MustParseURL("http://feeder.url"),
-				Nodes: []*stkcfg.Node{
-					{Name: ptr("primary"), URL: commoncfg.MustParseURL("http://stark.node"), APIKey: ptr("key")},
 				},
 			},
 		},
@@ -804,47 +771,6 @@ func TestConfig_Marshal(t *testing.T) {
 				{Name: ptr("primary"), URL: commoncfg.MustParseURL("http://solana.web")},
 				{Name: ptr("foo"), URL: commoncfg.MustParseURL("http://solana.foo"), SendOnly: true},
 				{Name: ptr("bar"), URL: commoncfg.MustParseURL("http://solana.bar"), SendOnly: true},
-			},
-		},
-	}
-	full.Starknet = []*stkcfg.TOMLConfig{
-		{
-			ChainID: ptr("foobar"),
-			Enabled: ptr(true),
-			Chain: stkcfg.Chain{
-				OCR2CachePollPeriod: commoncfg.MustNewDuration(6 * time.Hour),
-				OCR2CacheTTL:        commoncfg.MustNewDuration(3 * time.Minute),
-				RequestTimeout:      commoncfg.MustNewDuration(time.Minute + 3*time.Second),
-				TxTimeout:           commoncfg.MustNewDuration(13 * time.Second),
-				ConfirmationPoll:    commoncfg.MustNewDuration(42 * time.Second),
-			},
-			FeederURL: commoncfg.MustParseURL("http://feeder.url"),
-			Nodes: []*stkcfg.Node{
-				{Name: ptr("primary"), URL: commoncfg.MustParseURL("http://stark.node"), APIKey: ptr("key")},
-			},
-		},
-	}
-	full.Cosmos = []*coscfg.TOMLConfig{
-		{
-			ChainID: ptr("Malaga-420"),
-			Enabled: ptr(true),
-			Chain: coscfg.Chain{
-				Bech32Prefix:         ptr("wasm"),
-				BlockRate:            commoncfg.MustNewDuration(time.Minute),
-				BlocksUntilTxTimeout: ptr[int64](12),
-				ConfirmPollPeriod:    commoncfg.MustNewDuration(time.Second),
-				FallbackGasPrice:     mustDecimal("0.001"),
-				GasToken:             ptr("ucosm"),
-				GasLimitMultiplier:   mustDecimal("1.2"),
-				MaxMsgsPerBatch:      ptr[int64](17),
-				OCR2CachePollPeriod:  commoncfg.MustNewDuration(time.Minute),
-				OCR2CacheTTL:         commoncfg.MustNewDuration(time.Hour),
-				TxMsgTimeout:         commoncfg.MustNewDuration(time.Second),
-			},
-			Nodes: []*coscfg.Node{
-				{Name: ptr("primary"), TendermintURL: commoncfg.MustParseURL("http://tender.mint")},
-				{Name: ptr("foo"), TendermintURL: commoncfg.MustParseURL("http://foo.url")},
-				{Name: ptr("bar"), TendermintURL: commoncfg.MustParseURL("http://bar.web")},
 			},
 		},
 	}
@@ -1800,9 +1726,9 @@ func assertValidationError(t *testing.T, invalid interface{ Validate() error }, 
 func TestConfig_setDefaults(t *testing.T) {
 	var c Config
 	c.EVM = evmcfg.EVMConfigs{{ChainID: ubig.NewI(99999133712345)}}
-	c.Cosmos = coscfg.TOMLConfigs{{ChainID: ptr("unknown cosmos chain")}}
+	c.Cosmos = RawConfigs{{"ChainID": ptr("unknown cosmos chain")}}
 	c.Solana = solcfg.TOMLConfigs{{ChainID: ptr("unknown solana chain")}}
-	c.Starknet = stkcfg.TOMLConfigs{{ChainID: ptr("unknown starknet chain")}}
+	c.Starknet = RawConfigs{{"ChainID": ptr("unknown starknet chain")}}
 	c.setDefaults()
 	if s, err := c.TOMLString(); assert.NoError(t, err) {
 		t.Log(s, err)

@@ -5,7 +5,6 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -15,10 +14,7 @@ import (
 	"github.com/smartcontractkit/chainlink-common/pkg/utils/mailbox"
 	"github.com/smartcontractkit/chainlink/v2/core/capabilities"
 
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
-	stkcfg "github.com/smartcontractkit/chainlink-starknet/relayer/pkg/chainlink/config"
-
 	evmcfg "github.com/smartcontractkit/chainlink/v2/core/chains/evm/config/toml"
 	ubig "github.com/smartcontractkit/chainlink/v2/core/chains/evm/utils/big"
 	"github.com/smartcontractkit/chainlink/v2/core/chains/legacyevm"
@@ -93,78 +89,6 @@ func TestCoreRelayerChainInteroperators(t *testing.T) {
 					Name: ptr("solana chain 2 node 1"),
 					URL:  ((*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:8527").URL())),
 				}},
-			},
-		}
-
-		c.Starknet = stkcfg.TOMLConfigs{
-			&stkcfg.TOMLConfig{
-				ChainID:   &starknetChainID1,
-				Enabled:   ptr(true),
-				Chain:     stkcfg.Chain{},
-				FeederURL: commonconfig.MustParseURL("http://feeder.url"),
-				Nodes: []*stkcfg.Node{
-					{
-						Name:   ptr("starknet chain 1 node 1"),
-						URL:    ((*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:8547").URL())),
-						APIKey: ptr("key"),
-					},
-					{
-						Name:   ptr("starknet chain 1 node 2"),
-						URL:    ((*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:8548").URL())),
-						APIKey: ptr("key"),
-					},
-					{
-						Name:   ptr("starknet chain 1 node 3"),
-						URL:    ((*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:8549").URL())),
-						APIKey: ptr("key"),
-					},
-				},
-			},
-			&stkcfg.TOMLConfig{
-				ChainID:   &starknetChainID2,
-				Enabled:   ptr(true),
-				Chain:     stkcfg.Chain{},
-				FeederURL: commonconfig.MustParseURL("http://feeder.url"),
-				Nodes: []*stkcfg.Node{
-					{
-						Name:   ptr("starknet chain 2 node 1"),
-						URL:    ((*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:3547").URL())),
-						APIKey: ptr("key"),
-					},
-				},
-			},
-		}
-
-		c.Cosmos = coscfg.TOMLConfigs{
-			&coscfg.TOMLConfig{
-				ChainID: &cosmosChainID1,
-				Enabled: ptr(true),
-				Chain: coscfg.Chain{
-					GasLimitMultiplier: ptr(decimal.RequireFromString("1.55555")),
-					Bech32Prefix:       ptr("wasm"),
-					GasToken:           ptr("cosm"),
-				},
-				Nodes: coscfg.Nodes{
-					&coscfg.Node{
-						Name:          ptr("cosmos chain 1 node 1"),
-						TendermintURL: (*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:9548").URL()),
-					},
-				},
-			},
-			&coscfg.TOMLConfig{
-				ChainID: &cosmosChainID2,
-				Enabled: ptr(true),
-				Chain: coscfg.Chain{
-					GasLimitMultiplier: ptr(decimal.RequireFromString("0.777")),
-					Bech32Prefix:       ptr("wasm"),
-					GasToken:           ptr("cosm"),
-				},
-				Nodes: coscfg.Nodes{
-					&coscfg.Node{
-						Name:          ptr("cosmos chain 2 node 1"),
-						TendermintURL: (*commonconfig.URL)(commonconfig.MustParseURL("http://localhost:9598").URL()),
-					},
-				},
 			},
 		}
 	})
@@ -248,9 +172,7 @@ func TestCoreRelayerChainInteroperators(t *testing.T) {
 		{name: "2 starknet chain with 4 nodes",
 
 			initFuncs: []chainlink.CoreRelayerChainInitFunc{
-				chainlink.InitStarknet(testctx, factory, chainlink.StarkNetFactoryConfig{
-					Keystore:    keyStore.StarkNet(),
-					TOMLConfigs: cfg.StarknetConfigs()}),
+				chainlink.InitStarknet(testctx, factory, keyStore.StarkNet(), cfg.StarknetConfigs()),
 			},
 			expectedStarknetChainCnt: 2,
 			expectedStarknetNodeCnt:  4,
@@ -264,11 +186,7 @@ func TestCoreRelayerChainInteroperators(t *testing.T) {
 		{
 			name: "2 cosmos chains with 2 nodes",
 			initFuncs: []chainlink.CoreRelayerChainInitFunc{
-				chainlink.InitCosmos(testctx, factory, chainlink.CosmosFactoryConfig{
-					Keystore:    keyStore.Cosmos(),
-					TOMLConfigs: cfg.CosmosConfigs(),
-					DS:          db,
-				}),
+				chainlink.InitCosmos(testctx, factory, keyStore.Cosmos(), cfg.CosmosConfigs()),
 			},
 			expectedCosmosChainCnt: 2,
 			expectedCosmosNodeCnt:  2,
@@ -293,14 +211,8 @@ func TestCoreRelayerChainInteroperators(t *testing.T) {
 					},
 					CSAETHKeystore: keyStore,
 				}),
-				chainlink.InitStarknet(testctx, factory, chainlink.StarkNetFactoryConfig{
-					Keystore:    keyStore.StarkNet(),
-					TOMLConfigs: cfg.StarknetConfigs()}),
-				chainlink.InitCosmos(testctx, factory, chainlink.CosmosFactoryConfig{
-					Keystore:    keyStore.Cosmos(),
-					TOMLConfigs: cfg.CosmosConfigs(),
-					DS:          db,
-				}),
+				chainlink.InitStarknet(testctx, factory, keyStore.StarkNet(), cfg.StarknetConfigs()),
+				chainlink.InitCosmos(testctx, factory, keyStore.Cosmos(), cfg.CosmosConfigs()),
 			},
 			expectedEVMChainCnt: 2,
 			expectedEVMNodeCnt:  3,

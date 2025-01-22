@@ -10,11 +10,8 @@ import (
 
 	gotoml "github.com/pelletier/go-toml/v2"
 
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
-	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
-	stkcfg "github.com/smartcontractkit/chainlink-starknet/relayer/pkg/chainlink/config"
-
 	commonconfig "github.com/smartcontractkit/chainlink-common/pkg/config"
+	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
 
 	evmcfg "github.com/smartcontractkit/chainlink/v2/core/chains/evm/config/toml"
 	"github.com/smartcontractkit/chainlink/v2/core/config/docs"
@@ -39,11 +36,11 @@ type Config struct {
 
 	EVM evmcfg.EVMConfigs `toml:",omitempty"`
 
-	Cosmos coscfg.TOMLConfigs `toml:",omitempty"`
+	Cosmos RawConfigs `toml:",omitempty"`
 
 	Solana solcfg.TOMLConfigs `toml:",omitempty"`
 
-	Starknet stkcfg.TOMLConfigs `toml:",omitempty"`
+	Starknet RawConfigs `toml:",omitempty"`
 
 	Aptos RawConfigs `toml:",omitempty"`
 
@@ -310,12 +307,12 @@ func (c *Config) setDefaults() {
 		}
 	}
 
-	for i := range c.Cosmos {
-		if c.Cosmos[i] == nil {
-			c.Cosmos[i] = new(coscfg.TOMLConfig)
-		}
-		c.Cosmos[i].Chain.SetDefaults()
-	}
+	//for i := range c.Cosmos {
+	//	if c.Cosmos[i] == nil {
+	//		c.Cosmos[i] = new(coscfg.TOMLConfig)
+	//	}
+	//	c.Cosmos[i].Chain.SetDefaults()
+	//}
 
 	for i := range c.Solana {
 		if c.Solana[i] == nil {
@@ -324,12 +321,13 @@ func (c *Config) setDefaults() {
 		c.Solana[i].Chain.SetDefaults()
 	}
 
-	for i := range c.Starknet {
-		if c.Starknet[i] == nil {
-			c.Starknet[i] = new(stkcfg.TOMLConfig)
-		}
-		c.Starknet[i].Chain.SetDefaults()
-	}
+	//for i := range c.Starknet {
+	//	if c.Starknet[i] == nil {
+	//		c.Starknet[i] = new(stkcfg.TOMLConfig)
+	//	}
+	//	c.Starknet[i].Chain.SetDefaults()
+	//}
+	//TODO and tron and aptos?
 }
 
 func (c *Config) SetFrom(f *Config) (err error) {
@@ -339,7 +337,7 @@ func (c *Config) SetFrom(f *Config) (err error) {
 		err = multierr.Append(err, commonconfig.NamedMultiErrorList(err1, "EVM"))
 	}
 
-	if err2 := c.Cosmos.SetFrom(&f.Cosmos); err2 != nil {
+	if err2 := c.Cosmos.SetFrom(f.Cosmos); err2 != nil {
 		err = multierr.Append(err, commonconfig.NamedMultiErrorList(err2, "Cosmos"))
 	}
 
@@ -347,7 +345,7 @@ func (c *Config) SetFrom(f *Config) (err error) {
 		err = multierr.Append(err, commonconfig.NamedMultiErrorList(err3, "Solana"))
 	}
 
-	if err4 := c.Starknet.SetFrom(&f.Starknet); err4 != nil {
+	if err4 := c.Starknet.SetFrom(f.Starknet); err4 != nil {
 		err = multierr.Append(err, commonconfig.NamedMultiErrorList(err4, "Starknet"))
 	}
 

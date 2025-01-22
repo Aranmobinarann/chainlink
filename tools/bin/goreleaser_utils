@@ -56,6 +56,7 @@ install_local_plugins() {
 }
 
 get_remote_plugin_paths() {
+#  TODO add cosmos
   plugins=(
     "github.com/smartcontractkit/chainlink-solana|/pkg/solana/cmd/chainlink-solana"
     "github.com/smartcontractkit/chainlink-starknet/relayer|/pkg/chainlink/cmd/chainlink-starknet"

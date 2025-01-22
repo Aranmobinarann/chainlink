@@ -10,9 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/smartcontractkit/chainlink-common/pkg/config"
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	solcfg "github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
-	starkcfg "github.com/smartcontractkit/chainlink-starknet/relayer/pkg/chainlink/config"
 	evmcfg "github.com/smartcontractkit/chainlink/v2/core/chains/evm/config/toml"
 
 	"github.com/smartcontractkit/chainlink/v2/core/cmd"
@@ -99,10 +97,10 @@ func TestShell_IndexEVMNodes(t *testing.T) {
 	assert.Contains(t, renderLines[14], n2.State)
 }
 
-func cosmosStartNewApplication(t *testing.T, cfgs ...*coscfg.TOMLConfig) *cltest.TestApplication {
-	for i := range cfgs {
-		cfgs[i].SetDefaults()
-	}
+func cosmosStartNewApplication(t *testing.T, cfgs ...chainlink.RawConfig) *cltest.TestApplication {
+	//for i := range cfgs {
+	//	cfgs[i].SetDefaults() //TODO?
+	//}
 	return startNewApplicationV2(t, func(c *chainlink.Config, s *chainlink.Secrets) {
 		c.Cosmos = cfgs
 		c.EVM = nil
@@ -113,25 +111,25 @@ func TestShell_IndexCosmosNodes(t *testing.T) {
 	t.Parallel()
 
 	chainID := cosmostest.RandomChainID()
-	node := coscfg.Node{
-		Name:          ptr("second"),
-		TendermintURL: config.MustParseURL("http://tender.mint.test/bombay-12"),
+	node := map[string]any{
+		"Name":          ptr("second"),
+		"TendermintURL": config.MustParseURL("http://tender.mint.test/bombay-12"),
 	}
-	chain := coscfg.TOMLConfig{
-		ChainID: ptr(chainID),
-		Enabled: ptr(true),
-		Nodes:   coscfg.Nodes{&node},
+	chain := chainlink.RawConfig{
+		"ChainID": ptr(chainID),
+		"Enabled": ptr(true),
+		"Nodes":   []any{node},
 	}
-	app := cosmosStartNewApplication(t, &chain)
+	app := cosmosStartNewApplication(t, chain)
 	client, r := app.NewShellAndRenderer()
 	require.NoError(t, cmd.NewNodeClient(client, "cosmos").IndexNodes(cltest.EmptyCLIContext()))
 	require.NotEmpty(t, r.Renders)
 	nodes := *r.Renders[0].(*cmd.NodePresenters)
 	require.Len(t, nodes, 1)
 	n := nodes[0]
-	assert.Equal(t, cltest.FormatWithPrefixedChainID(chainID, *node.Name), n.ID)
+	assert.Equal(t, cltest.FormatWithPrefixedChainID(chainID, "second"), n.ID)
 	assert.Equal(t, chainID, n.ChainID)
-	assert.Equal(t, *node.Name, n.Name)
+	assert.Equal(t, "second", n.Name)
 	wantConfig, err := toml.Marshal(node)
 	require.NoError(t, err)
 	assert.Equal(t, string(wantConfig), n.Config)
@@ -219,10 +217,10 @@ func TestShell_IndexSolanaNodes(t *testing.T) {
 	assert.Contains(t, renderLines[12], n2.State)
 }
 
-func starknetStartNewApplication(t *testing.T, cfgs ...*starkcfg.TOMLConfig) *cltest.TestApplication {
-	for i := range cfgs {
-		cfgs[i].SetDefaults()
-	}
+func starknetStartNewApplication(t *testing.T, cfgs ...chainlink.RawConfig) *cltest.TestApplication {
+	//for i := range cfgs {
+	//	cfgs[i].SetDefaults() //TODO?
+	//}
 	return startNewApplicationV2(t, func(c *chainlink.Config, s *chainlink.Secrets) {
 		c.Starknet = cfgs
 		c.EVM = nil
@@ -234,19 +232,19 @@ func TestShell_IndexStarkNetNodes(t *testing.T) {
 	t.Parallel()
 
 	id := "starknet chain ID"
-	node1 := starkcfg.Node{
-		Name: ptr("first"),
-		URL:  config.MustParseURL("https://starknet1.example"),
+	node1 := map[string]any{
+		"Name": ptr("first"),
+		"URL":  config.MustParseURL("https://starknet1.example"),
 	}
-	node2 := starkcfg.Node{
-		Name: ptr("second"),
-		URL:  config.MustParseURL("https://starknet2.example"),
+	node2 := map[string]any{
+		"Name": ptr("second"),
+		"URL":  config.MustParseURL("https://starknet2.example"),
 	}
-	chain := starkcfg.TOMLConfig{
-		ChainID: &id,
-		Nodes:   starkcfg.Nodes{&node1, &node2},
+	chain := chainlink.RawConfig{
+		"ChainID": &id,
+		"Nodes":   []any{&node1, &node2},
 	}
-	app := starknetStartNewApplication(t, &chain)
+	app := starknetStartNewApplication(t, chain)
 	client, r := app.NewShellAndRenderer()
 
 	require.NoError(t, cmd.NewNodeClient(client, "starknet").IndexNodes(cltest.EmptyCLIContext()))
@@ -256,14 +254,14 @@ func TestShell_IndexStarkNetNodes(t *testing.T) {
 	n1 := nodes[0]
 	n2 := nodes[1]
 	assert.Equal(t, id, n1.ChainID)
-	assert.Equal(t, cltest.FormatWithPrefixedChainID(id, *node1.Name), n1.ID)
-	assert.Equal(t, *node1.Name, n1.Name)
+	assert.Equal(t, cltest.FormatWithPrefixedChainID(id, "first"), n1.ID)
+	assert.Equal(t, "first", n1.Name)
 	wantConfig, err := toml.Marshal(node1)
 	require.NoError(t, err)
 	assert.Equal(t, string(wantConfig), n1.Config)
 	assert.Equal(t, id, n2.ChainID)
-	assert.Equal(t, cltest.FormatWithPrefixedChainID(id, *node2.Name), n2.ID)
-	assert.Equal(t, *node2.Name, n2.Name)
+	assert.Equal(t, cltest.FormatWithPrefixedChainID(id, "second"), n2.ID)
+	assert.Equal(t, "second", n2.Name)
 	wantConfig2, err := toml.Marshal(node2)
 	require.NoError(t, err)
 	assert.Equal(t, string(wantConfig2), n2.Config)

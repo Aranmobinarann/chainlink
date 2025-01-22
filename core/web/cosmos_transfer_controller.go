@@ -11,7 +11,6 @@ import (
 	"github.com/pkg/errors"
 
 	"github.com/smartcontractkit/chainlink-common/pkg/types"
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	"github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/db"
 	"github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/denom"
 	"github.com/smartcontractkit/chainlink/v2/core/services/relay"
@@ -61,14 +60,18 @@ func (tc *CosmosTransfersController) Create(c *gin.Context) {
 		jsonAPIError(c, http.StatusInternalServerError, err)
 		return
 	}
-	var gasToken string
+
 	cfgs := tc.App.GetConfig().CosmosConfigs()
-	i := slices.IndexFunc(cfgs, func(config *coscfg.TOMLConfig) bool { return *config.ChainID == tr.CosmosChainID })
+	i := slices.IndexFunc(cfgs, func(config chainlink.RawConfig) bool { return config.ChainID() == tr.CosmosChainID })
 	if i == -1 {
 		jsonAPIError(c, http.StatusInternalServerError, fmt.Errorf("no config for chain id: %s", tr.CosmosChainID))
 		return
 	}
-	gasToken = cfgs[i].GasToken()
+	gasToken, ok := cfgs[i]["GasToken"].(string)
+	if !ok {
+		jsonAPIError(c, http.StatusBadRequest, errors.New("GasToken must be a string"))
+		return
+	}
 
 	// TODO move this inside?
 	coin, err := denom.ConvertDecCoinToDenom(sdk.NewDecCoinFromDec(tr.Token, tr.Amount), gasToken)

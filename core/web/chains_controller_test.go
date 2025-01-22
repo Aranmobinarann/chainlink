@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/manyminds/api2go/jsonapi"
+	"github.com/pelletier/go-toml/v2"
 	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -16,7 +17,6 @@ import (
 
 	commoncfg "github.com/smartcontractkit/chainlink-common/pkg/config"
 	commonTypes "github.com/smartcontractkit/chainlink-common/pkg/types"
-	coscfg "github.com/smartcontractkit/chainlink-cosmos/pkg/cosmos/config"
 	"github.com/smartcontractkit/chainlink-solana/pkg/solana/config"
 
 	evmcfg "github.com/smartcontractkit/chainlink/v2/core/chains/evm/config/toml"
@@ -276,12 +276,12 @@ Nodes = []
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			controller := setupCosmosChainsControllerTestV2(t, &coscfg.TOMLConfig{
-				ChainID: ptr(validID),
-				Enabled: ptr(true),
-				Chain: coscfg.Chain{
-					FallbackGasPrice:   ptr(decimal.RequireFromString("9.999")),
-					GasLimitMultiplier: ptr(decimal.RequireFromString("1.55555")),
+			controller := setupCosmosChainsControllerTestV2(t, chainlink.RawConfig{
+				"ChainID": ptr(validID),
+				"Enabled": ptr(true),
+				"Chain": map[string]any{
+					"FallbackGasPrice":   ptr(decimal.RequireFromString("9.999")),
+					"GasLimitMultiplier": ptr(decimal.RequireFromString("1.55555")),
 				}})
 
 			wantedResult := tc.want(t, controller.app)
@@ -306,19 +306,19 @@ Nodes = []
 func Test_CosmosChainsController_Index(t *testing.T) {
 	t.Parallel()
 
-	chainA := &coscfg.TOMLConfig{
-		ChainID: ptr("a" + cosmostest.RandomChainID()),
-		Enabled: ptr(true),
-		Chain: coscfg.Chain{
-			FallbackGasPrice: ptr(decimal.RequireFromString("9.999")),
+	chainA := chainlink.RawConfig{
+		"ChainID": ptr("a" + cosmostest.RandomChainID()),
+		"Enabled": ptr(true),
+		"Chain": map[string]any{
+			"FallbackGasPrice": ptr(decimal.RequireFromString("9.999")),
 		},
 	}
 
-	chainB := &coscfg.TOMLConfig{
-		ChainID: ptr("b" + cosmostest.RandomChainID()),
-		Enabled: ptr(true),
-		Chain: coscfg.Chain{
-			GasLimitMultiplier: ptr(decimal.RequireFromString("1.55555")),
+	chainB := chainlink.RawConfig{
+		"ChainID": ptr("b" + cosmostest.RandomChainID()),
+		"Enabled": ptr(true),
+		"Chain": map[string]any{
+			"GasLimitMultiplier": ptr(decimal.RequireFromString("1.55555")),
 		},
 	}
 	controller := setupCosmosChainsControllerTestV2(t, chainA, chainB)
@@ -346,8 +346,8 @@ func Test_CosmosChainsController_Index(t *testing.T) {
 	assert.Empty(t, links["prev"].Href)
 
 	assert.Len(t, links, 1)
-	assert.Equal(t, *chainA.ChainID, chains[0].ID)
-	tomlA, err := chainA.TOMLString()
+	assert.Equal(t, chainA.ChainID(), chains[0].ID)
+	tomlA, err := toml.Marshal(chainA)
 	require.NoError(t, err)
 	assert.Equal(t, tomlA, chains[0].Config)
 
@@ -362,8 +362,8 @@ func Test_CosmosChainsController_Index(t *testing.T) {
 	assert.NotEmpty(t, links["prev"].Href)
 
 	assert.Len(t, links, 1)
-	assert.Equal(t, *chainB.ChainID, chains[0].ID)
-	tomlB, err := chainB.TOMLString()
+	assert.Equal(t, chainB.ChainID(), chains[0].ID)
+	tomlB, err := toml.Marshal(chainB)
 	require.NoError(t, err)
 	assert.Equal(t, tomlB, chains[0].Config)
 }
@@ -373,10 +373,10 @@ type TestCosmosChainsController struct {
 	client cltest.HTTPClientCleaner
 }
 
-func setupCosmosChainsControllerTestV2(t *testing.T, cfgs ...*coscfg.TOMLConfig) *TestCosmosChainsController {
-	for i := range cfgs {
-		cfgs[i].SetDefaults()
-	}
+func setupCosmosChainsControllerTestV2(t *testing.T, cfgs ...chainlink.RawConfig) *TestCosmosChainsController {
+	//for i := range cfgs {
+	//cfgs[i].SetDefaults() //TODO?
+	//}
 	cfg := configtest.NewGeneralConfig(t, func(c *chainlink.Config, s *chainlink.Secrets) {
 		c.Cosmos = cfgs
 		c.EVM = nil
