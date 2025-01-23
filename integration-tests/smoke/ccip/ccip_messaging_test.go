@@ -407,17 +407,15 @@ func runMessagingTestCase(
 		FeeToken:     common.HexToAddress("0x0"),
 		ExtraArgs:    extraArgs,
 	})
+	sourceDest := testhelpers.SourceDestPair{
+		SourceChainSelector: tc.sourceChain,
+		DestChainSelector:   tc.destChain,
+	}
 	expectedSeqNum := map[testhelpers.SourceDestPair]uint64{
-		{
-			SourceChainSelector: tc.sourceChain,
-			DestChainSelector:   tc.destChain,
-		}: msgSentEvent.SequenceNumber,
+		sourceDest: msgSentEvent.SequenceNumber,
 	}
 	expectedSeqNumExec := map[testhelpers.SourceDestPair][]uint64{
-		{
-			SourceChainSelector: tc.sourceChain,
-			DestChainSelector:   tc.destChain,
-		}: {msgSentEvent.SequenceNumber},
+		sourceDest: {msgSentEvent.SequenceNumber},
 	}
 	out.msgSentEvent = msgSentEvent
 
@@ -433,17 +431,11 @@ func runMessagingTestCase(
 	require.Equalf(
 		tc.t,
 		expectedExecutionState,
-		execStates[testhelpers.SourceDestPair{
-			SourceChainSelector: tc.sourceChain,
-			DestChainSelector:   tc.destChain,
-		}][msgSentEvent.SequenceNumber],
+		execStates[sourceDest][msgSentEvent.SequenceNumber],
 		"wrong execution state for seq nr %d, expected %d, got %d",
 		msgSentEvent.SequenceNumber,
 		expectedExecutionState,
-		execStates[testhelpers.SourceDestPair{
-			SourceChainSelector: tc.sourceChain,
-			DestChainSelector:   tc.destChain,
-		}][msgSentEvent.SequenceNumber],
+		execStates[sourceDest][msgSentEvent.SequenceNumber],
 	)
 
 	// check the sender latestNonce on the dest, should be incremented
