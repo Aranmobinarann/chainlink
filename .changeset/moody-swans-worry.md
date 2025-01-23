@@ -2,4 +2,4 @@
 "chainlink": major
 ---
 
-Remove support for mercury
+Remove support for mercury #removed
