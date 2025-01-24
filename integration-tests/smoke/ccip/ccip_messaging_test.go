@@ -9,8 +9,14 @@ import (
 
 	"github.com/ethereum/go-ethereum/accounts/abi/bind"
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/gagliardetto/solana-go"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/exp/maps"
+
+	solconfig "github.com/smartcontractkit/chainlink-ccip/chains/solana/contracts/tests/config"
+	"github.com/smartcontractkit/chainlink-ccip/chains/solana/gobindings/ccip_router"
+	solccip "github.com/smartcontractkit/chainlink-ccip/chains/solana/utils/ccip"
+	solcommon "github.com/smartcontractkit/chainlink-ccip/chains/solana/utils/common"
 
 	chain_selectors "github.com/smartcontractkit/chain-selectors"
 
@@ -378,10 +384,14 @@ func getLatestNonce(tc messagingTestCase) uint64 {
 		}, tc.sourceChain, tc.sender)
 		require.NoError(tc.t, err)
 	case chain_selectors.FamilySolana:
-		// var nonceCounterAccount ccip_router.Nonce
-		// err = common.GetAccountDataBorshInto(ctx, solanaGoClient, nonceEvmPDA, config.DefaultCommitment, &nonceCounterAccount)
-		// require.NoError(t, err, "failed to get account info")
-		// require.Equal(t, uint64(1), nonceCounterAccount.Counter)
+		ctx := context.Background()
+		client := tc.deployedEnv.Env.SolChains[tc.destChain].Client
+		noncePDA, err := solccip.GetNoncePDA(tc.sourceChain, solana.PublicKeyFromBytes(tc.sender))
+		require.NoError(tc.t, err)
+		var nonceCounterAccount ccip_router.Nonce
+		err = solcommon.GetAccountDataBorshInto(ctx, client, noncePDA, solconfig.DefaultCommitment, &nonceCounterAccount)
+		require.NoError(tc.t, err, "failed to get nonce account info")
+		latestNonce = nonceCounterAccount.Counter
 	}
 	return latestNonce
 }
