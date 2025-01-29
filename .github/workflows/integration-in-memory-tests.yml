@@ -64,6 +64,14 @@ jobs:
       core_changes: ${{ steps.ignore-filter.outputs.changes || steps.changes.outputs.core_changes }}
       ccip_changes: ${{ steps.ignore-filter.outputs.changes || steps.changes.outputs.ccip_changes }}
 
+  setup-solana:
+    name: Setup Solana
+    uses: ./.github/actions/setup-solana
+
+  build-solana:
+    name: Build Solana artifacts
+    uses: ./.github/actions/setup-solana/build-contracts
+
   run-ccip-integration-tests-for-pr:
     name: Run CCIP integration Tests For PR
     permissions:
